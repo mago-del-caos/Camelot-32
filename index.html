@@ -145,6 +145,9 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 .noticia-titulo{font-size:19px; font-weight:700; color:var(--tinta); text-decoration:none; line-height:1.35; display:block}
 .noticia-titulo:hover{color:var(--dorado); text-decoration:underline}
 .noticia-desc{margin-top:8px; color:#4C4636; font-size:15px; line-height:1.5}
+.tema-chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px}
+.tema-chip{font-family:'Cinzel',serif; font-size:13px; letter-spacing:.5px; padding:7px 13px; border:1px solid var(--dorado); border-radius:999px; background:transparent; color:var(--tinta); cursor:pointer}
+.tema-chip.activa{background:var(--verde-osc); border-color:var(--verde-osc); color:var(--crema)}
 /* Ajedrez */
 .aj-tablero{display:grid; grid-template-columns:repeat(8,1fr); width:min(440px,94vw); aspect-ratio:1/1; border:3px solid var(--marron); background:#EFE0BC}
 .aj-cas{border:0; margin:0; padding:0; display:flex; align-items:center; justify-content:center; font-size:clamp(19px,5.6vw,32px); cursor:pointer; line-height:1; font-family:var(--serif)}
@@ -203,19 +206,9 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
     </div>
     <div class="tarjeta">
       <h3>Noticias</h3>
-      <div class="fila" style="margin-bottom:12px">
-        <label for="tema-noticias" style="font-family:'Cinzel',serif;font-size:13px;letter-spacing:1px">Tema</label>
-        <select id="tema-noticias" class="crece">
-          <option value="mexico">México</option>
-          <option value="mundo">Mundo</option>
-          <option value="ciencia">Ciencia</option>
-          <option value="tecnologia">Tecnología</option>
-          <option value="cultura">Cultura</option>
-          <option value="educacion">Educación</option>
-          <option value="filosofia">Filosofía</option>
-          <option value="salud">Salud</option>
-        </select>
-      </div>
+      <p class="aviso" style="margin-bottom:8px">Elige entre 3 y 5 temas; tu elección queda guardada en este dispositivo.</p>
+      <div class="tema-chips" id="tema-chips"></div>
+      <p class="aviso" id="temas-aviso" style="margin-bottom:12px"></p>
       <div id="noticia-una"><p class="aviso">Cargando titulares…</p></div>
       <div class="fila" style="justify-content:space-between;margin-top:12px">
         <button class="btn sec" id="noticia-ant">← Anterior</button>
@@ -239,7 +232,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
     <button class="modulo" data-ir="nous"><span class="romano">Ñ</span><h3>Nous</h3><p>El cuaderno de saber: notas breves que se quedan.</p></button>
     <button class="modulo" data-ir="repositorio"><span class="romano">R</span><h3>Repositorio de IA</h3><p>Herramientas de inteligencia artificial reunidas y ordenadas por oficio.</p></button>
     <button class="modulo" data-ir="video"><span class="romano">V</span><h3>Video explicativo</h3><p>La fábrica de videos, en su propia página.</p></button>
-    <a class="modulo" href="https://drive.google.com/drive/folders/1UCzqYa_N1hiV3dw4LnGqLylbfIQBMp_0" target="_blank" rel="noopener" style="text-decoration:none"><span class="romano">B</span><h3>Biblioteca</h3><p>Los libros de la casa, en la carpeta de Drive: Pike, Mackey, Lévi, el Kybalion, Newton y la Biblia.</p></a>
+    <a class="modulo" href="https://drive.google.com/drive/folders/1UCzqYa_N1hiV3dw4LnGqLylbfIQBMp_0" target="_blank" rel="noopener" style="text-decoration:none"><span class="romano">B</span><h3>Biblioteca</h3><p>Los libros de la casa, en la carpeta de Drive, en español: filosofía, retórica, ciencia, literatura, simbolismo, esoterismo y bibliografía masónica.</p></a>
   </div>
 </section>
 
@@ -531,48 +524,73 @@ const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábad
   }
 })();
 
-/* ---------- Noticias: selector de temas, una por una ---------- */
-const TEMAS_NOTICIAS = { mexico:'México', mundo:'internacional', ciencia:'ciencia', tecnologia:'tecnología', cultura:'cultura', educacion:'educación', filosofia:'filosofía', salud:'salud' };
+/* ---------- Noticias: de 3 a 5 temas guardados, una por una ---------- */
+const TEMAS_NOTICIAS = { mexico:'México', mundo:'internacional', ciencia:'ciencia', tecnologia:'tecnología', cultura:'cultura', educacion:'educación', filosofia:'filosofía', masoneria:'masonería', salud:'salud' };
+const TEMAS_ETIQUETA = { mexico:'México', mundo:'Mundo', ciencia:'Ciencia', tecnologia:'Tecnología', cultura:'Cultura', educacion:'Educación', filosofia:'Filosofía', masoneria:'Masonería', salud:'Salud' };
+let temasElegidos = leer('c32_temas', ['mexico','filosofia','masoneria']).filter(t => TEMAS_NOTICIAS[t]);
+if(temasElegidos.length < 3 || temasElegidos.length > 5) temasElegidos = ['mexico','filosofia','masoneria'];
 let noticiasLista = [], noticiaIdx = 0;
 function partirTitular(t){ const f = t.includes(' - ') ? t.split(' - ').pop() : ''; return { titulo: f ? t.slice(0, t.length - f.length - 3) : t, fuente: f }; }
 const fechaMxN = f => { const d = new Date(f); return isNaN(d) ? '' : d.toLocaleDateString('es-MX',{day:'numeric',month:'long'}) + ' · ' + d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); };
+function pintarTemas(){
+  $('#tema-chips').innerHTML = Object.keys(TEMAS_ETIQUETA).map(k => `<button type="button" class="tema-chip ${temasElegidos.includes(k) ? 'activa' : ''}" data-tema="${k}">${TEMAS_ETIQUETA[k]}</button>`).join('');
+  $('#temas-aviso').textContent = `${temasElegidos.length} de 5 temas elegidos (mínimo 3).`;
+}
+$('#tema-chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-tema]'); if(!b) return;
+  const k = b.dataset.tema;
+  if(temasElegidos.includes(k)){
+    if(temasElegidos.length <= 3){ $('#temas-aviso').textContent = 'Deben quedar al menos 3 temas elegidos.'; return; }
+    temasElegidos = temasElegidos.filter(t => t !== k);
+  }else{
+    if(temasElegidos.length >= 5){ $('#temas-aviso').textContent = 'Ya tienes 5 temas: quita uno para cambiarlo por otro.'; return; }
+    temasElegidos.push(k);
+  }
+  guardar('c32_temas', temasElegidos);
+  pintarTemas();
+  cargarNoticias();
+});
 function pintarNoticia(){
   const caja = $('#noticia-una'), cont = $('#noticia-contador');
-  if(!noticiasLista.length){ caja.innerHTML = '<p class="aviso">Sin titulares por ahora en este tema.</p>'; cont.textContent = ''; return; }
+  if(!noticiasLista.length){ caja.innerHTML = '<p class="aviso">Sin titulares por ahora en tus temas.</p>'; cont.textContent = ''; return; }
   const n = noticiasLista[noticiaIdx];
-  caja.innerHTML = `<a class="noticia-titulo" href="${n.link}" target="_blank" rel="noopener">${n.titulo}</a><div class="meta">${n.fuente} · ${n.fecha}</div>` + (n.desc ? `<p class="noticia-desc">${n.desc}</p>` : '');
+  caja.innerHTML = `<a class="noticia-titulo" href="${n.link}" target="_blank" rel="noopener">${n.titulo}</a><div class="meta">${n.tema} · ${n.fuente} · ${n.fecha}</div>` + (n.desc ? `<p class="noticia-desc">${n.desc}</p>` : '');
   cont.textContent = `${noticiaIdx + 1} de ${noticiasLista.length}`;
 }
-async function cargarNoticias(tema){
-  $('#noticia-una').innerHTML = '<p class="aviso">Cargando titulares…</p>'; $('#noticia-contador').textContent = '';
-  const q = TEMAS_NOTICIAS[tema] || 'México';
+const limpiaTxt = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim().slice(0, 240); };
+async function traerTitulares(tema){
+  const q = TEMAS_NOTICIAS[tema];
   const RSS = 'https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=es-419&gl=MX&ceid=MX:es-419';
-  const limpia = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim().slice(0, 240); };
+  const etiqueta = TEMAS_ETIQUETA[tema];
   try{
     const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(RSS));
     const d = await r.json();
     if(d.status !== 'ok' || !d.items || !d.items.length) throw new Error('rss2json');
-    noticiasLista = d.items.slice(0, 12).map(it => ({ ...partirTitular(it.title), link: it.link, fecha: fechaMxN(it.pubDate), desc: limpia(it.description) }));
+    return d.items.slice(0, 6).map(it => ({ ...partirTitular(it.title), tema: etiqueta, link: it.link, fecha: fechaMxN(it.pubDate), ts: new Date(it.pubDate).getTime() || 0, desc: limpiaTxt(it.description) }));
   }catch(e){
     try{
       const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(RSS));
       const txt = await r.text();
       const doc = new DOMParser().parseFromString(txt, 'text/xml');
-      const items = [...doc.querySelectorAll('item')].slice(0, 12);
-      if(!items.length) throw new Error('sin items');
-      noticiasLista = items.map(it => ({ ...partirTitular(it.querySelector('title').textContent), link: it.querySelector('link').textContent, fecha: fechaMxN(it.querySelector('pubDate').textContent), desc: limpia(it.querySelector('description') ? it.querySelector('description').textContent : '') }));
-    }catch(e2){
-      noticiasLista = [];
-      $('#noticia-una').innerHTML = '<p class="aviso">Los titulares no pudieron cargarse. Revisa tu conexión e inténtalo de nuevo al rato.</p>';
-      $('#noticia-contador').textContent = ''; return;
-    }
+      const items = [...doc.querySelectorAll('item')].slice(0, 6);
+      return items.map(it => { const f = it.querySelector('pubDate').textContent; return { ...partirTitular(it.querySelector('title').textContent), tema: etiqueta, link: it.querySelector('link').textContent, fecha: fechaMxN(f), ts: new Date(f).getTime() || 0, desc: limpiaTxt(it.querySelector('description') ? it.querySelector('description').textContent : '') }; });
+    }catch(e2){ return []; }
+  }
+}
+async function cargarNoticias(){
+  $('#noticia-una').innerHTML = '<p class="aviso">Cargando titulares…</p>'; $('#noticia-contador').textContent = '';
+  const partes = await Promise.all(temasElegidos.map(traerTitulares));
+  noticiasLista = partes.flat().sort((a,b) => b.ts - a.ts).slice(0, 24);
+  if(!noticiasLista.length){
+    $('#noticia-una').innerHTML = '<p class="aviso">Los titulares no pudieron cargarse. Revisa tu conexión e inténtalo de nuevo al rato.</p>';
+    return;
   }
   noticiaIdx = 0; pintarNoticia();
 }
-$('#tema-noticias').addEventListener('change', e => cargarNoticias(e.target.value));
 $('#noticia-ant').addEventListener('click', () => { if(noticiasLista.length){ noticiaIdx = (noticiaIdx - 1 + noticiasLista.length) % noticiasLista.length; pintarNoticia(); } });
 $('#noticia-sig').addEventListener('click', () => { if(noticiasLista.length){ noticiaIdx = (noticiaIdx + 1) % noticiasLista.length; pintarNoticia(); } });
-cargarNoticias('mexico');
+pintarTemas();
+cargarNoticias();
 
 /* ---------- Calendario (sin fechas precargadas) ---------- */
 let calFecha = new Date(); calFecha.setDate(1);
