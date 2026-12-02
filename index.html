@@ -429,6 +429,20 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
         <label for="aj-modo" style="font-family:'Cinzel',serif;font-size:13px;letter-spacing:1px">Oponente</label>
         <select id="aj-modo"><option value="local">La casa (motor local)</option><option value="groq">Groq (con tu clave de IA)</option></select>
       </div>
+      <div class="fila" style="margin-bottom:12px">
+        <label for="aj-nivel" style="font-family:'Cinzel',serif;font-size:13px;letter-spacing:1px">Nivel</label>
+        <select id="aj-nivel">
+          <option value="1">1 · Principiante</option>
+          <option value="2">2 · Aprendiz</option>
+          <option value="3">3 · Escudero</option>
+          <option value="4">4 · Caballero</option>
+          <option value="5">5 · Veterano</option>
+          <option value="6">6 · Templario</option>
+          <option value="7">7 · Senescal</option>
+          <option value="8">8 · Condestable</option>
+          <option value="9">9 · Gran Maestro</option>
+        </select>
+      </div>
       <div id="aj-tablero" class="aj-tablero"></div>
       <p id="aj-estado" class="aj-estado">Tu turno: blancas.</p>
       <div class="fila">
@@ -1183,6 +1197,29 @@ function ajMejor(pos, prof){
   }
   return mejor;
 }
+/* ---------- Niveles de dificultad (1 a 9) ---------- */
+const AJ_NIVELES = [
+  { nombre:'Principiante',  prof:1, ventana:9999, azar:.45 },
+  { nombre:'Aprendiz',      prof:1, ventana:260,  azar:.30 },
+  { nombre:'Escudero',      prof:1, ventana:140,  azar:.18 },
+  { nombre:'Caballero',     prof:2, ventana:160,  azar:.10 },
+  { nombre:'Veterano',      prof:2, ventana:80,   azar:.05 },
+  { nombre:'Templario',     prof:2, ventana:0,    azar:0 },
+  { nombre:'Senescal',      prof:3, ventana:50,   azar:0 },
+  { nombre:'Condestable',   prof:3, ventana:0,    azar:0 },
+  { nombre:'Gran Maestro',  prof:4, ventana:0,    azar:0 },
+];
+const ajNivelSel = () => { const v = parseInt((document.getElementById('aj-nivel') || {}).value, 10); return (v >= 1 && v <= 9) ? v : 5; };
+function ajJugadaNivel(pos, nivel){
+  const cfg = AJ_NIVELES[nivel - 1] || AJ_NIVELES[4];
+  const ms = ajLegales(pos, pos.t);
+  if(!ms.length) return null;
+  if(Math.random() < cfg.azar) return ms[(Math.random() * ms.length) | 0];
+  const vals = ms.map(m => ({ m, v: -ajBuscar(ajAplicar(pos, m), cfg.prof - 1, -Infinity, Infinity, 1) }));
+  const mejorV = Math.max(...vals.map(x => x.v));
+  const cand = vals.filter(x => x.v >= mejorV - cfg.ventana);
+  return cand[(Math.random() * cand.length) | 0].m;
+}
 function ajPerft(pos, prof){
   if(prof === 0) return 1;
   let n = 0;
@@ -1219,14 +1256,27 @@ function ajFEN(pos){
 function ajTurnoCasa(){
   const modo = (document.getElementById('aj-modo') || {}).value || 'local';
   if(modo === 'groq'){ ajMueveGroq(); return; }
-  setTimeout(() => { const bm = ajMejor(aj.pos, 3); if(bm){ aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, bm); ajRefrescar(); } }, 350);
+  setTimeout(() => { const bm = ajJugadaNivel(aj.pos, ajNivelSel()); if(bm){ aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, bm); ajRefrescar(); } }, 350);
 }
 async function ajMueveGroq(){
-  ajEst.textContent = 'La casa está consultando a Groq…';
+  const nivel = ajNivelSel();
+  const cfg = AJ_NIVELES[nivel - 1] || AJ_NIVELES[4];
   const ms = ajLegales(aj.pos, aj.pos.t);
   if(!ms.length){ ajRefrescar(); return; }
+  if(Math.random() < cfg.azar){
+    const m = ms[(Math.random() * ms.length) | 0];
+    aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, m); ajRefrescar();
+    ajEst.textContent += ` (Jugada al nivel ${nivel} · ${cfg.nombre}.)`;
+    return;
+  }
+  ajEst.textContent = 'La casa está consultando a Groq…';
   const lista = [...new Set(ms.map(m => ajNombre(m.de) + '-' + ajNombre(m.a)))].join(', ');
-  const prompt = 'Eres un ajedrecista fuerte que juega una partida amistosa. Debes elegir exactamente una jugada de la lista de jugadas legales que te dan. Responde ÚNICAMENTE con la jugada en formato casilla-casilla (por ejemplo e7-e5), sin texto adicional.';
+  const estilo = nivel <= 3
+    ? 'Juega como un aficionado que está aprendiendo: elige a veces la segunda o tercera jugada que se te ocurra, sin buscar la mejor.'
+    : nivel <= 6
+    ? 'Juega como un jugador de club intermedio: sólido, sin arriesgar de más.'
+    : 'Juega tu mejor ajedrez, como un maestro.';
+  const prompt = `Eres un ajedrecista que juega una partida amistosa al nivel ${nivel} de 9 (${cfg.nombre}). ${estilo} Debes elegir exactamente una jugada de la lista de jugadas legales que te dan. Responde ÚNICAMENTE con la jugada en formato casilla-casilla (por ejemplo e7-e5), sin texto adicional.`;
   const texto = `Posición (FEN): ${ajFEN(aj.pos)}\nJuegan las ${aj.pos.t === 'w' ? 'blancas' : 'negras'}.\nJugadas legales: ${lista}\nElige una.`;
   try{
     const r = await conversar(prompt, [], texto);
@@ -1236,7 +1286,7 @@ async function ajMueveGroq(){
     if(!m) throw new Error('sin jugada válida');
     aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, m); ajRefrescar();
   }catch(err){
-    const bm = ajMejor(aj.pos, 3);
+    const bm = ajJugadaNivel(aj.pos, nivel);
     if(bm){ aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, bm); ajRefrescar(); ajEst.textContent += ' (Groq no dio una jugada válida; movió el motor local.)'; }
     else ajRefrescar();
   }
@@ -1247,6 +1297,11 @@ const ajTab = document.getElementById('aj-tablero');
 const ajEst = document.getElementById('aj-estado');
 const ajLecTxt = document.getElementById('aj-leccion-texto');
 let aj = { pos: ajParseFEN(AJ_START), jugador: 'w', sel: null, legales: [], pila: [], leccion: -1, fin: false };
+const ajNivelEl = document.getElementById('aj-nivel');
+if(ajNivelEl){
+  ajNivelEl.value = String(leer('c32_aj_nivel', 5));
+  ajNivelEl.addEventListener('change', () => guardar('c32_aj_nivel', ajNivelSel()));
+}
 function ajPintar(){
   ajTab.innerHTML = '';
   const destinos = new Set(aj.legales.filter(m => m.de === aj.sel).map(m => m.a));
