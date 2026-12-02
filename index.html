@@ -107,15 +107,20 @@ textarea{line-height:1.5; resize:vertical}
 .anillo .fondo-c{stroke:#EFE3C8}
 .anillo .prog{stroke:var(--dorado); stroke-linecap:round; transform:rotate(-90deg); transform-origin:center; transition:stroke-dashoffset .5s linear}
 /* Chat */
-.chat-caja{border:1px solid var(--linea); background:#FFFDF6; display:flex; flex-direction:column; height:480px}
+.chat-caja{border:1px solid var(--linea); background:#FFFDF6; display:flex; flex-direction:column; height:min(66vh,560px); min-height:300px}
 .chat-msjs{flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px}
 .msj{max-width:82%; padding:11px 14px; line-height:1.55; font-size:15.5px; white-space:pre-wrap}
 .msj.el{background:var(--verde); color:#FFF7E0; align-self:flex-end}
 .msj.otro{background:var(--hueso); border:1px solid var(--linea); align-self:flex-start}
 .msj .quien{display:block; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--dorado); margin-bottom:4px}
 .msj.el .quien{color:var(--crema)}
-.chat-entrada{display:flex; gap:8px; border-top:1px solid var(--linea); padding:10px}
-.chat-entrada input{flex:1}
+.msj .puntos i{display:inline-block; width:6px; height:6px; margin-right:4px; border-radius:50%; background:var(--dorado); animation:latido 1.1s infinite}
+.msj .puntos i:nth-child(2){animation-delay:.15s}
+.msj .puntos i:nth-child(3){animation-delay:.3s}
+@keyframes latido{0%,60%,100%{opacity:.25; transform:translateY(0)}30%{opacity:1; transform:translateY(-3px)}}
+.chat-entrada{display:flex; gap:8px; border-top:1px solid var(--linea); padding:10px; align-items:flex-end}
+.chat-entrada textarea{flex:1; resize:none; max-height:120px; padding:10px 12px; font-family:inherit; font-size:15.5px; line-height:1.4; border:1px solid var(--linea); border-radius:4px; background:#fff; color:var(--tinta)}
+@media (max-width:640px){ .personas{flex-wrap:nowrap; overflow-x:auto; padding-bottom:8px} .persona{flex:0 0 auto} }
 .personas{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px}
 .persona{display:flex; flex-direction:column; align-items:center; gap:6px; width:96px; padding:12px 6px 10px; background:#FFFDF6; border:1px solid var(--linea); cursor:pointer; font-family:var(--serif)}
 .persona:hover{border-color:var(--dorado)}
@@ -393,7 +398,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
   <div class="chat-caja">
     <div class="chat-msjs" id="guias-msjs"></div>
     <div class="chat-entrada">
-      <input type="text" id="guias-input" placeholder="Escribe tu pregunta…">
+      <textarea id="guias-input" rows="1" placeholder="Escribe tu pregunta…"></textarea>
       <button class="btn" id="guias-enviar">Enviar</button>
     </div>
   </div>
@@ -407,7 +412,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
   <div class="chat-caja">
     <div class="chat-msjs" id="autores-msjs"></div>
     <div class="chat-entrada">
-      <input type="text" id="autores-input" placeholder="Escribe tu pregunta…">
+      <textarea id="autores-input" rows="1" placeholder="Escribe tu pregunta…"></textarea>
       <button class="btn" id="autores-enviar">Enviar</button>
     </div>
   </div>
@@ -462,7 +467,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
   <div class="chat-caja">
     <div class="chat-msjs" id="ag-msjs"></div>
     <div class="chat-entrada">
-      <input type="text" id="ag-input" placeholder="¿Qué tengo mañana? ¿Qué me falta esta semana?">
+      <textarea id="ag-input" rows="1" placeholder="¿Qué tengo mañana? ¿Qué me falta esta semana?"></textarea>
       <button class="btn" id="ag-enviar">Enviar</button>
     </div>
   </div>
@@ -822,18 +827,27 @@ function agPintar(){
   agMsjs.innerHTML = agHist.map(m => `<div class="msj ${m.role === 'user' ? 'el' : 'otro'}">${m.role !== 'user' ? '<span class="quien">Agenda</span>' : ''}${m.content}</div>`).join('');
   agMsjs.scrollTop = agMsjs.scrollHeight;
 }
+let agEnviando = false;
 async function agEnviar(){
-  const inp = $('#ag-input'); const texto = inp.value.trim(); if(!texto) return;
-  agHist.push({ role:'user', content: texto }); inp.value = ''; agPintar();
+  const inp = $('#ag-input'); const texto = inp.value.trim(); if(!texto || agEnviando) return;
+  agEnviando = true;
+  agHist.push({ role:'user', content: texto }); inp.value = ''; inp.style.height = 'auto'; agPintar();
+  const burbuja = burbujaEscribiendo(agMsjs, 'Agenda');
   const hoyK = claveDia(new Date());
   const lista = agOrden().map(x => `• ${x.fecha}${x.hora ? ' ' + x.hora : ''} — ${x.texto}`).join('\n') || 'No hay pendientes registrados.';
   const prompt = `Eres el asistente de la Agenda de Camelot 32. Respondes preguntas sobre los pendientes registrados, en español y con sobriedad. Hoy es ${new Date().toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long', year:'numeric' })} (${hoyK}). Si algo no está en la lista, dilo con claridad; no inventes pendientes.\nPendientes registrados:\n${lista}`;
-  try{ const r = await conversar(prompt, [], texto); agHist.push({ role:'assistant', content: r }); }
-  catch(err){ agHist.push({ role:'assistant', content: '— ' + err.message }); }
-  agPintar();
+  try{
+    const r = await conversar(prompt, [], texto);
+    burbuja.innerHTML = '<span class="quien">Agenda</span><span class="txt"></span>';
+    await tipearEn(burbuja.querySelector('.txt'), agMsjs, r);
+    agHist.push({ role:'assistant', content: r });
+  }
+  catch(err){ burbuja.remove(); agHist.push({ role:'assistant', content: '— ' + err.message }); }
+  agEnviando = false; agPintar();
 }
 $('#ag-enviar').addEventListener('click', agEnviar);
-$('#ag-input').addEventListener('keydown', e => { if(e.key === 'Enter') agEnviar(); });
+$('#ag-input').addEventListener('input', () => { const i = $('#ag-input'); i.style.height = 'auto'; i.style.height = Math.min(i.scrollHeight, 120) + 'px'; });
+$('#ag-input').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); agEnviar(); } });
 
 /* ---------- Brújula (DeviceOrientation) ---------- */
 const PUNTOS = ['Norte','Noreste','Oriente','Sudeste','Sur','Sudoeste','Occidente','Noroeste'];
@@ -927,10 +941,28 @@ async function conversar(promptSistema, historial, texto){
   }
 }
 
+function burbujaEscribiendo(caja, quien){
+  const b = document.createElement('div');
+  b.className = 'msj otro';
+  b.innerHTML = `<span class="quien">${quien}</span><span class="puntos"><i></i><i></i><i></i></span>`;
+  caja.appendChild(b); caja.scrollTop = caja.scrollHeight;
+  return b;
+}
+function tipearEn(el, caja, texto){
+  return new Promise(res => {
+    let i = 0; const paso = Math.max(1, Math.ceil(texto.length / 240));
+    const t = setInterval(() => {
+      i = Math.min(texto.length, i + paso);
+      el.textContent = texto.slice(0, i);
+      caja.scrollTop = caja.scrollHeight;
+      if(i >= texto.length){ clearInterval(t); res(); }
+    }, 14);
+  });
+}
 function montarChat(prefijo, personas){
   const lista = $('#'+prefijo+'-lista'), caja = $('#'+prefijo+'-msjs'),
         input = $('#'+prefijo+'-input'), boton = $('#'+prefijo+'-enviar');
-  let actual = null, historial = [];
+  let actual = null, historial = [], enviando = false;
   lista.innerHTML = personas.map((p,i) =>
     `<button class="persona" data-p="${i}"><span class="medallon">${p.sigla}</span><span>${p.nombre}</span><small>${p.dato}</small></button>`).join('');
   function pintar(){
@@ -945,23 +977,33 @@ function montarChat(prefijo, personas){
     actual = personas[+b.dataset.p];
     historial = [{ role:'assistant', content: actual.saludo }];
     pintar();
+    caja.closest('.chat-caja').scrollIntoView({ behavior:'smooth', block:'nearest' });
   });
   async function enviar(){
     const texto = input.value.trim();
-    if(!texto || !actual) return;
-    historial.push({ role:'user', content: texto }); input.value = ''; pintar();
+    if(!texto || !actual || enviando) return;
+    enviando = true;
+    const duenio = actual;
+    historial.push({ role:'user', content: texto }); input.value = ''; input.style.height = 'auto'; pintar();
     boton.disabled = true;
+    const burbuja = burbujaEscribiendo(caja, duenio.nombre);
     try{
-      const previos = historial.slice(0, -1).filter(m => m.content !== actual.saludo);
-      const resp = await conversar(actual.prompt, previos, texto);
-      historial.push({ role:'assistant', content: resp });
+      const previos = historial.slice(0, -1).filter(m => m.content !== duenio.saludo);
+      const resp = await conversar(duenio.prompt, previos, texto);
+      if(actual === duenio){
+        burbuja.innerHTML = `<span class="quien">${duenio.nombre}</span><span class="txt"></span>`;
+        await tipearEn(burbuja.querySelector('.txt'), caja, resp);
+        historial.push({ role:'assistant', content: resp });
+      }
     }catch(err){
-      historial.push({ role:'assistant', content: '— ' + err.message });
+      burbuja.remove();
+      if(actual === duenio) historial.push({ role:'assistant', content: '— ' + err.message });
     }
-    boton.disabled = false; pintar(); input.focus();
+    enviando = false; boton.disabled = false; pintar(); input.focus();
   }
   boton.addEventListener('click', enviar);
-  input.addEventListener('keydown', e => { if(e.key === 'Enter') enviar(); });
+  input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
+  input.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); enviar(); } });
   caja.innerHTML = '<p class="aviso" style="padding:6px">Elige con quién conversar.</p>';
 }
 
