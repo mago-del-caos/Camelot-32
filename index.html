@@ -156,10 +156,10 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 .tema-chip{font-family:'Cinzel',serif; font-size:13px; letter-spacing:.5px; padding:7px 13px; border:1px solid var(--dorado); border-radius:999px; background:transparent; color:var(--tinta); cursor:pointer}
 .tema-chip.activa{background:var(--verde-osc); border-color:var(--verde-osc); color:var(--crema)}
 /* Ajedrez */
-.aj-tablero{display:grid; grid-template-columns:repeat(8,1fr); width:min(440px,94vw); aspect-ratio:1/1; border:3px solid var(--marron); background:#EFE0BC}
-.aj-cas{border:0; margin:0; padding:0; display:flex; align-items:center; justify-content:center; font-size:clamp(19px,5.6vw,32px); cursor:pointer; line-height:1; font-family:var(--serif)}
+.aj-tablero{display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); width:min(440px,94vw); aspect-ratio:1/1; border:3px solid var(--marron); background:#EFE0BC; container-type:inline-size}
+.aj-cas{border:0; margin:0; padding:0; min-width:0; min-height:0; overflow:hidden; -webkit-appearance:none; appearance:none; display:flex; align-items:center; justify-content:center; font-size:34px; font-size:8.6cqw; cursor:pointer; line-height:1; font-family:'Segoe UI Symbol','Noto Sans Symbols 2','DejaVu Sans',sans-serif; -webkit-tap-highlight-color:transparent; user-select:none}
 .aj-clara{background:#EFE0BC} .aj-oscura{background:#7C874C}
-.aj-blanca{color:#FFFDF6; text-shadow:0 1px 2px #33270F, 0 0 3px #33270F}
+.aj-blanca{color:#FFFDF6; text-shadow:1px 0 0 #33270F, -1px 0 0 #33270F, 0 1px 0 #33270F, 0 -1px 0 #33270F, 0 2px 3px rgba(51,39,15,.55)}
 .aj-negra{color:#221B0E; text-shadow:0 1px 1px rgba(255,253,246,.35)}
 .aj-sel{box-shadow:inset 0 0 0 3px var(--dorado)}
 .aj-dest{box-shadow:inset 0 0 0 3px rgba(153,95,53,.6)}
@@ -1133,7 +1133,7 @@ if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catc
 </script>
 <script>
 /* ================= Ajedrez Camelot: motor compacto ================= */
-const AJG = {K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const AJG = {K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const AJV = {p:100,n:320,b:330,r:500,q:900,k:0};
 const AJPST = {
 p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
