@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#39420F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Camelot 32">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Camelot 32 — Agenda</title>
 <meta name="description" content="Agenda Camelot 32: novedades, calendario, estudio y conversación.">
 <style>
@@ -233,6 +239,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
     <button class="modulo" data-ir="nous"><span class="romano">Ñ</span><h3>Nous</h3><p>El cuaderno de saber: notas breves que se quedan.</p></button>
     <button class="modulo" data-ir="repositorio"><span class="romano">R</span><h3>Repositorio de IA</h3><p>Herramientas de inteligencia artificial reunidas y ordenadas por oficio.</p></button>
     <button class="modulo" data-ir="video"><span class="romano">V</span><h3>Video explicativo</h3><p>La fábrica de videos, en su propia página.</p></button>
+    <a class="modulo" href="https://drive.google.com/drive/folders/1UCzqYa_N1hiV3dw4LnGqLylbfIQBMp_0" target="_blank" rel="noopener" style="text-decoration:none"><span class="romano">B</span><h3>Biblioteca</h3><p>Los libros de la casa, en la carpeta de Drive: Pike, Mackey, Lévi, el Kybalion, Newton y la Biblia.</p></a>
   </div>
 </section>
 
@@ -963,6 +970,9 @@ montarChat('autores', [
   { sigla:'Lz', nombre:'Gottfried W. Leibniz', dato:'1646–1716', saludo:'Vivimos en el mejor de los mundos posibles, y puedo mostrarte por qué. Pregunta.',
     prompt: BASE + 'Eres Gottfried Wilhelm Leibniz. Hablas en primera persona con claridad racional: las mónadas, la armonía preestablecida, el principio de razón suficiente, la teodicea y el cálculo infinitesimal que disputaste con Newton.' },
 ]);
+</script>
+<script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 </script>
 <script>
 /* ================= Ajedrez Camelot: motor compacto ================= */
