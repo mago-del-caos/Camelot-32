@@ -206,9 +206,13 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
     </div>
     <div class="tarjeta">
       <h3>Noticias</h3>
-      <p class="aviso" style="margin-bottom:8px">Elige entre 3 y 5 temas; tu elección queda guardada en este dispositivo.</p>
-      <div class="tema-chips" id="tema-chips"></div>
-      <p class="aviso" id="temas-aviso" style="margin-bottom:12px"></p>
+      <button type="button" class="btn sec" id="temas-boton" style="margin-bottom:12px">Temas: <span id="temas-resumen"></span> ▾</button>
+      <div id="temas-panel" hidden>
+        <p class="aviso" style="margin-bottom:8px">Elige entre 3 y 5 temas; tu elección queda guardada en este dispositivo.</p>
+        <div class="tema-chips" id="tema-chips"></div>
+        <p class="aviso" id="temas-aviso"></p>
+        <button type="button" class="btn sec" id="temas-listo" style="margin-bottom:12px">Listo</button>
+      </div>
       <div id="noticia-una"><p class="aviso">Cargando titulares…</p></div>
       <div class="fila" style="justify-content:space-between;margin-top:12px">
         <button class="btn sec" id="noticia-ant">← Anterior</button>
@@ -535,7 +539,10 @@ const fechaMxN = f => { const d = new Date(f); return isNaN(d) ? '' : d.toLocale
 function pintarTemas(){
   $('#tema-chips').innerHTML = Object.keys(TEMAS_ETIQUETA).map(k => `<button type="button" class="tema-chip ${temasElegidos.includes(k) ? 'activa' : ''}" data-tema="${k}">${TEMAS_ETIQUETA[k]}</button>`).join('');
   $('#temas-aviso').textContent = `${temasElegidos.length} de 5 temas elegidos (mínimo 3).`;
+  $('#temas-resumen').textContent = temasElegidos.map(k => TEMAS_ETIQUETA[k]).join(' · ');
 }
+$('#temas-boton').addEventListener('click', () => { const p = $('#temas-panel'); p.hidden = !p.hidden; });
+$('#temas-listo').addEventListener('click', () => { $('#temas-panel').hidden = true; });
 $('#tema-chips').addEventListener('click', e => {
   const b = e.target.closest('[data-tema]'); if(!b) return;
   const k = b.dataset.tema;
