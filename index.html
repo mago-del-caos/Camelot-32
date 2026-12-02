@@ -876,18 +876,38 @@ $('#ia-guardar').addEventListener('click', () => {
 });
 
 /* ---------- Motor de conversación ---------- */
+let groqModeloCache = null;
+async function modeloGroq(clave){
+  if(groqModeloCache) return groqModeloCache;
+  try{
+    const r = await fetch('https://api.groq.com/openai/v1/models', { headers:{'Authorization':'Bearer '+clave} });
+    const d = await r.json();
+    const ids = (d.data || []).map(m => m.id).filter(id => !/whisper|tts|embedding|guard|distil/i.test(id));
+    const pref = ['llama-3.3-70b-versatile','llama-3.1-70b-versatile'];
+    groqModeloCache = pref.find(p => ids.includes(p))
+      || ids.find(id => /llama/.test(id) && /70b/.test(id))
+      || ids.find(id => /llama/.test(id))
+      || ids.find(id => /gpt-oss|qwen|mixtral|gemma/.test(id))
+      || ids[0] || 'llama-3.1-8b-instant';
+  }catch(e){ groqModeloCache = 'llama-3.1-8b-instant'; }
+  return groqModeloCache;
+}
 async function conversar(promptSistema, historial, texto){
   const cfg = leer('c32_ia', {prov:'groq', clave:''});
   if(!cfg.clave) throw new Error('Falta tu clave de IA. Toca «Clave de IA» arriba y pega tu clave de Groq o de Gemini: vive solo en este navegador.');
   if(cfg.prov === 'groq'){
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.clave},
-      body: JSON.stringify({ model:'llama-3.3-70b-versatile', temperature:.7,
-        messages:[{role:'system',content:promptSistema}, ...historial, {role:'user',content:texto}] })
-    });
-    const d = await r.json();
-    if(!r.ok) throw new Error((d.error && d.error.message) || 'Groq no respondió.');
-    return d.choices[0].message.content;
+    const mensajes = [{role:'system',content:promptSistema}, ...historial, {role:'user',content:texto}];
+    for(let intento = 0; intento < 2; intento++){
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.clave},
+        body: JSON.stringify({ model: await modeloGroq(cfg.clave), temperature:.7, messages: mensajes })
+      });
+      const d = await r.json();
+      if(r.ok) return d.choices[0].message.content;
+      const msg = (d.error && d.error.message) || 'Groq no respondió.';
+      if(intento === 0 && /model|does not exist|access/i.test(msg)){ groqModeloCache = null; continue; }
+      throw new Error(/does not exist|model/i.test(msg) ? 'Groq no ofreció un modelo disponible para tu clave. Revisa tu clave en «Clave de IA» o prueba con Gemini.' : msg);
+    }
   }else{
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(cfg.clave), {
       method:'POST', headers:{'Content-Type':'application/json'},
