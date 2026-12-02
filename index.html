@@ -62,6 +62,8 @@ h2.seccion::after{content:""; flex:1; height:1px; background:var(--linea)}
 .modulo h3{font-size:17.5px; letter-spacing:.1em; color:var(--verde-osc); margin-bottom:6px}
 .modulo p{font-size:14px; color:var(--tinta-suave); line-height:1.45}
 .volver{background:none; border:none; color:var(--marron); font-family:var(--serif); font-size:15px; letter-spacing:.1em; cursor:pointer; padding:4px 0; margin-bottom:6px}
+.btn-regresar{position:fixed; left:14px; bottom:14px; z-index:70; font-family:'Cinzel',serif; font-size:13px; letter-spacing:.1em; padding:11px 16px; border:1px solid var(--dorado); border-radius:999px; background:var(--verde-osc); color:var(--crema); cursor:pointer; box-shadow:0 4px 16px rgba(43,33,24,.35)}
+.btn-regresar[hidden]{display:none}
 .volver:hover{text-decoration:underline}
 /* Formularios y botones */
 input[type=text],input[type=number],input[type=password],textarea,select{font-family:var(--serif); font-size:15.5px; padding:9px 11px; border:1px solid var(--linea); background:#FFFDF6; color:var(--tinta); width:100%}
@@ -232,14 +234,14 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ HERRAMIENTAS ============ -->
 <section class="vista" id="v-herramientas">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">H</span> Herramientas</h2>
   <div class="rejilla">
     <button class="modulo" data-ir="tabula"><span class="romano">T</span><h3>Tabula</h3><p>Notas con método Cornell: claves a la izquierda, ideas al centro, resumen al pie.</p></button>
     <button class="modulo" data-ir="enfoque"><span class="romano">E</span><h3>Enfoque</h3><p>Un reloj sobrio para trabajar por bloques, sin ruido.</p></button>
     <button class="modulo" data-ir="brujula"><span class="romano">O</span><h3>Brújula</h3><p>El compás de la casa: señala siempre al Oriente.</p></button>
     <button class="modulo" data-ir="nous"><span class="romano">Ñ</span><h3>Nous</h3><p>El cuaderno de saber: notas breves que se quedan.</p></button>
-    <button class="modulo" data-ir="repositorio"><span class="romano">R</span><h3>Repositorio de IA</h3><p>Herramientas de inteligencia artificial reunidas y ordenadas por oficio.</p></button>
+    <button class="modulo" data-ir="repositorio"><span class="romano">R</span><h3>Repositorio de IA</h3><p>Las mejores herramientas gratuitas de inteligencia artificial, ordenadas por oficio.</p></button>
     <button class="modulo" data-ir="video"><span class="romano">V</span><h3>Video explicativo</h3><p>La fábrica de videos, en su propia página.</p></button>
     <a class="modulo" href="https://drive.google.com/drive/folders/1UCzqYa_N1hiV3dw4LnGqLylbfIQBMp_0" target="_blank" rel="noopener" style="text-decoration:none"><span class="romano">B</span><h3>Biblioteca</h3><p>Los libros de la casa, en la carpeta de Drive, en español: filosofía, retórica, ciencia, literatura, simbolismo, esoterismo y bibliografía masónica.</p></a>
   </div>
@@ -247,7 +249,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ CAMELOT IA ============ -->
 <section class="vista" id="v-camelotia">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">IA</span> Camelot IA</h2>
   <div class="rejilla">
     <button class="modulo" data-ir="guias"><span class="romano">G</span><h3>IAs de estudio</h3><p>Filosofía, simbolismo, historia, landmarks, los temas del Aprendiz, la Biblia y la historia de Camelot.</p></button>
@@ -257,7 +259,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ CALENDARIO ============ -->
 <section class="vista" id="v-calendario">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">C</span> Calendario</h2>
   <div class="cal-cab">
     <button class="btn sec" id="cal-antes">←</button>
@@ -278,7 +280,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ REPOSITORIO DE IA ============ -->
 <section class="vista" id="v-repositorio">
-  <button class="volver" data-ir="herramientas">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">R</span> Repositorio de IA</h2>
   <div class="fila" style="margin-bottom:14px">
     <input type="text" id="repo-busca" class="crece" placeholder="Buscar una herramienta…">
@@ -291,7 +293,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ CUADERNO CORNELL ============ -->
 <section class="vista" id="v-tabula">
-  <button class="volver" data-ir="herramientas">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">T</span> Tabula</h2>
   <div class="fila" style="margin-bottom:12px">
     <input type="text" id="cor-titulo" class="crece" placeholder="Título de la sesión de estudio">
@@ -309,7 +311,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ ENFOQUE ============ -->
 <section class="vista" id="v-enfoque">
-  <button class="volver" data-ir="herramientas">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">E</span> Enfoque</h2>
   <div class="enfoque">
     <input type="text" id="enf-tarea" placeholder="¿En qué trabajas?" style="max-width:420px;text-align:center;margin-bottom:8px">
@@ -330,7 +332,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ BRÚJULA ============ -->
 <section class="vista" id="v-brujula">
-  <button class="volver" data-ir="herramientas">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">O</span> Brújula — al Oriente</h2>
   <div class="enfoque">
     <svg width="300" height="300" viewBox="0 0 200 200" style="max-width:82vw;height:auto">
@@ -365,20 +367,20 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
   </div>
 </section>
 
-<!-- ============ ¡ES CINE! ============ -->
+<!-- ============ VIDEO EXPLICATIVO ============ -->
 <section class="vista" id="v-video">
-  <button class="volver" data-ir="herramientas">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">V</span> Video explicativo</h2>
   <div class="tarjeta">
     <h3>La fábrica de videos</h3>
-    <p style="font-size:15.5px;line-height:1.55;margin-bottom:14px">La fábrica vive en su propia página, independiente de esta agenda, con sus cuatro estilos de siempre.</p>
+    <p style="font-size:15.5px;line-height:1.55;margin-bottom:14px">La fábrica propia de Camelot 32, en su propia página: armas el video por escenas, con los estilos de la casa —Pergamino, Olivo y Púrpura—, y lo descargas en WebM.</p>
     <a class="btn" href="video-explicativo.html" style="text-decoration:none;display:inline-block">Abrir Video explicativo</a>
   </div>
 </section>
 
 <!-- ============ NOUS ============ -->
 <section class="vista" id="v-nous">
-  <button class="volver" data-ir="herramientas">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">Ñ</span> Nous</h2>
   <div class="tarjeta" style="margin-bottom:16px">
     <h3>Nueva nota</h3>
@@ -392,7 +394,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ GUÍAS ============ -->
 <section class="vista" id="v-guias">
-  <button class="volver" data-ir="camelotia">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">G</span> Guías de estudio</h2>
   <div class="personas" id="guias-lista"></div>
   <div class="chat-caja">
@@ -406,7 +408,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ AUTORES ============ -->
 <section class="vista" id="v-autores">
-  <button class="volver" data-ir="camelotia">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">A</span> Habla con los Autores</h2>
   <div class="personas" id="autores-lista"></div>
   <div class="chat-caja">
@@ -420,7 +422,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ AJEDREZ ============ -->
 <section class="vista" id="v-ajedrez">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">♞</span> Ajedrez</h2>
   <p class="aviso">Partida sencilla contra la casa y lecciones breves, al modo de JuvenChess pero sin registro ni multijugador: solo tú y el tablero.</p>
   <div class="aj-layout">
@@ -462,7 +464,7 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 
 <!-- ============ AGENDA ============ -->
 <section class="vista" id="v-agenda">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-volver>← Volver</button>
   <h2 class="seccion"><span class="romano">Ag</span> Agenda</h2>
   <div class="tarjeta" style="margin-bottom:16px">
     <h3>Anotar un pendiente</h3>
@@ -492,6 +494,8 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
   CAMELOT 32 · AGENDA
 </footer>
 
+<button type="button" id="btn-regresar" class="btn-regresar" data-volver hidden>← Regresar</button>
+
 <dialog id="dlg-clave">
   <h3>Clave de IA</h3>
   <p>Las Guías y los Autores conversan con tu propia clave de Groq o de Gemini, como en Ju-bits: la clave vive solo en este navegador y nunca sale de aquí salvo hacia el proveedor que elijas.</p>
@@ -514,13 +518,27 @@ const guardar = (k,v) => localStorage.setItem(k, JSON.stringify(v));
 const leer = (k,d) => { try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } };
 
 /* ---------- Navegación ---------- */
-function ir(id){
+let vistaActual = 'inicio';
+const pilaNav = [];
+function mostrarVista(id){
   $$('.vista').forEach(v => v.classList.toggle('activa', v.id === 'v-'+id));
   window.scrollTo({top:0});
+  const br = document.getElementById('btn-regresar');
+  if(br) br.hidden = !(pilaNav.length && vistaActual !== 'inicio');
+}
+function ir(id){
+  if(id !== vistaActual){ pilaNav.push(vistaActual); vistaActual = id; }
+  mostrarVista(id);
+}
+function regresar(){
+  vistaActual = pilaNav.pop() || 'inicio';
+  mostrarVista(vistaActual);
 }
 const v0 = new URLSearchParams(location.search).get('v');
 if(v0 && document.getElementById('v-'+v0)) ir(v0);
 document.addEventListener('click', e => {
+  const v = e.target.closest('[data-volver]');
+  if(v){ regresar(); return; }
   const b = e.target.closest('[data-ir]');
   if(b) ir(b.dataset.ir);
 });
@@ -671,24 +689,41 @@ pintarCal();
 
 /* ---------- Repositorio de IA ---------- */
 const REPO = [
- ['ChatGPT','Texto y estudio','Conversación y redacción de propósito general.','https://chatgpt.com'],
- ['Claude','Texto y estudio','Análisis largo, escritura cuidada y código.','https://claude.ai'],
- ['Gemini','Texto y estudio','El modelo de Google, integrado a su ecosistema.','https://gemini.google.com'],
- ['Perplexity','Texto y estudio','Buscador con respuestas y fuentes citadas.','https://www.perplexity.ai'],
- ['NotebookLM','Texto y estudio','Cuaderno que conversa con tus propios documentos.','https://notebooklm.google.com'],
+ ['ChatGPT','Texto y estudio','El todoterreno: conversación, redacción e imágenes; el plan gratuito alcanza para el día a día.','https://chatgpt.com'],
+ ['Claude','Texto y estudio','Escritura cuidada, análisis largo y código, con plan gratuito generoso.','https://claude.ai'],
+ ['Gemini','Texto y estudio','El de Google: conversa, crea imágenes y se lleva bien con sus aplicaciones.','https://gemini.google.com'],
+ ['DeepSeek','Texto y estudio','Razonamiento paso a paso, muy fuerte en lógica y matemáticas; su chat es gratuito.','https://chat.deepseek.com'],
+ ['Qwen','Texto y estudio','El chat de Alibaba: de los gratuitos más generosos; también crea imagen y video.','https://chat.qwen.ai'],
+ ['Le Chat','Texto y estudio','El asistente de Mistral: rápido, gratuito y bueno en varios idiomas.','https://chat.mistral.ai'],
+ ['Meta AI','Texto y estudio','El asistente de Meta, gratuito en la web y en sus aplicaciones.','https://www.meta.ai'],
+ ['Perplexity','Texto y estudio','Buscador que responde con fuentes citadas: investigar sin inventar.','https://www.perplexity.ai'],
+ ['NotebookLM','Texto y estudio','Conversa con tus propios documentos y los vuelve audio; gratuito.','https://notebooklm.google.com'],
  ['Elicit','Texto y estudio','Asistente de revisión de literatura académica.','https://elicit.com'],
- ['Consensus','Texto y estudio','Respuestas desde artículos científicos.','https://consensus.app'],
- ['Groq','Datos y código','Inferencia muy rápida de modelos abiertos.','https://groq.com'],
- ['Hugging Face','Datos y código','Modelos, conjuntos de datos y espacios.','https://huggingface.co'],
- ['WolframAlpha','Datos y código','Cómputo y conocimiento estructurado.','https://www.wolframalpha.com'],
- ['Canva','Imagen','Diseño con asistente de IA integrado.','https://www.canva.com'],
- ['Ideogram','Imagen','Imágenes con texto legible.','https://ideogram.ai'],
- ['Leonardo','Imagen','Generación y edición de imágenes.','https://leonardo.ai'],
- ['Suno','Audio y voz','Composición musical con IA.','https://suno.com'],
- ['ElevenLabs','Audio y voz','Voces sintéticas y clonación de voz.','https://elevenlabs.io'],
- ['DeepL','Texto y estudio','Traducción de alta calidad.','https://www.deepl.com'],
- ['Gamma','Texto y estudio','Presentaciones y documentos generados.','https://gamma.app'],
- ['Napkin AI','Imagen','Convierte texto en diagramas.','https://www.napkin.ai'],
+ ['Consensus','Texto y estudio','Respuestas sacadas de artículos científicos.','https://consensus.app'],
+ ['SciSpace','Texto y estudio','Lee y explica artículos científicos, con copiloto de lectura.','https://scispace.com'],
+ ['Research Rabbit','Texto y estudio','Mapas de literatura: descubre artículos desde uno semilla. Gratuito.','https://www.researchrabbit.ai'],
+ ['Knowt','Texto y estudio','Apuntes y tarjetas de estudio con IA, gratuito para estudiantes.','https://knowt.com'],
+ ['DeepL','Texto y estudio','Traducción de alta calidad, con plan gratuito.','https://www.deepl.com'],
+ ['Gamma','Texto y estudio','Presentaciones y documentos generados desde una idea.','https://gamma.app'],
+ ['Google AI Studio','Datos y código','Acceso gratuito a los modelos de Google para probar y crear.','https://aistudio.google.com'],
+ ['Groq','Datos y código','Inferencia rapidísima de modelos abiertos; nivel gratuito amplio.','https://groq.com'],
+ ['Hugging Face','Datos y código','El gran almacén: modelos, datos y demos de la comunidad.','https://huggingface.co'],
+ ['GitHub Copilot','Datos y código','Ayudante de código dentro del editor; plan gratuito con cuota mensual.','https://github.com/features/copilot'],
+ ['WolframAlpha','Datos y código','Cómputo y conocimiento estructurado: matemáticas sin rodeos.','https://www.wolframalpha.com'],
+ ['LM Studio','Datos y código','Modelos abiertos en tu propia computadora, sin costo ni nube.','https://lmstudio.ai'],
+ ['Ollama','Datos y código','Modelos locales desde la terminal; gratuito y privado.','https://ollama.com'],
+ ['Canva','Imagen','Diseño con IA integrada; el plan gratuito cubre casi todo.','https://www.canva.com'],
+ ['Ideogram','Imagen','Imágenes con texto legible: carteles y portadas.','https://ideogram.ai'],
+ ['Leonardo','Imagen','Generación de imágenes con créditos diarios gratuitos.','https://leonardo.ai'],
+ ['Adobe Firefly','Imagen','Imagen, video y audio de Adobe, con generaciones diarias gratuitas.','https://firefly.adobe.com'],
+ ['Bing Image Creator','Imagen','Imágenes gratuitas con mucho volumen diario, con tu cuenta de Microsoft.','https://www.bing.com/images/create'],
+ ['Napkin AI','Imagen','Convierte texto en diagramas e infografías.','https://www.napkin.ai'],
+ ['Suno','Audio y voz','Composición musical con IA; créditos diarios gratuitos.','https://suno.com'],
+ ['Udio','Audio y voz','Canciones con IA, con plan gratuito para experimentar.','https://www.udio.com'],
+ ['ElevenLabs','Audio y voz','Voces sintéticas de gran calidad; minutos gratuitos al mes.','https://elevenlabs.io'],
+ ['Google Flow','Video','Video con Veo desde texto o una foto; créditos gratuitos cada día.','https://labs.google/fx/tools/flow'],
+ ['PixVerse','Video','Texto a video con créditos diarios gratuitos.','https://pixverse.ai'],
+ ['CapCut','Video','Editor de video con subtítulos automáticos y voces; gratuito.','https://www.capcut.com'],
 ];
 function pintarRepo(){
   const q = $('#repo-busca').value.toLowerCase(), cat = $('#repo-cat').value;
@@ -789,12 +824,12 @@ pintarNous();
 
 /* ---------- Clave de acceso (candado de entrada) ---------- */
 const CLAVE_ACCESO = 'PLOMADA';
-if(new URLSearchParams(location.search).get('test') === '1') sessionStorage.setItem('c32_acceso', '1');
-if(sessionStorage.getItem('c32_acceso') === '1') $('#bloqueo').classList.add('oculto');
+if(new URLSearchParams(location.search).get('test') === '1') localStorage.setItem('c32_clave_guardada', CLAVE_ACCESO);
+if(localStorage.getItem('c32_clave_guardada') === CLAVE_ACCESO) $('#bloqueo').classList.add('oculto');
 $('#bloqueo-form').addEventListener('submit', e => {
   e.preventDefault();
   if($('#bloqueo-clave').value.trim().toUpperCase() === CLAVE_ACCESO){
-    sessionStorage.setItem('c32_acceso', '1');
+    localStorage.setItem('c32_clave_guardada', CLAVE_ACCESO);
     $('#bloqueo').classList.add('oculto');
   }else{
     $('#bloqueo-error').textContent = 'Esa no es la clave. Inténtalo de nuevo.';
@@ -865,18 +900,38 @@ $('#ag-input').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shi
 
 /* ---------- Brújula (DeviceOrientation) ---------- */
 const PUNTOS = ['Norte','Noreste','Oriente','Sudeste','Sur','Sudoeste','Occidente','Noroeste'];
-let brujulaOn = false;
+let brujulaOn = false, brujulaMuestra = null, brujulaSuave = null, brujulaOriente = false, brujulaUltimoGrado = -1;
 function brujulaGiro(e){
   let rumbo = null;
   if(typeof e.webkitCompassHeading === 'number') rumbo = e.webkitCompassHeading;
   else if(typeof e.alpha === 'number') rumbo = 360 - e.alpha;
   if(rumbo === null) return;
-  rumbo = ((rumbo % 360) + 360) % 360;
-  $('#brujula-rosa').setAttribute('transform', `rotate(${-rumbo} 100 100)`);
-  $('#brujula-rumbo').textContent = `${Math.round(rumbo)}° · ${PUNTOS[Math.round(rumbo/45) % 8]}`;
-  $('#brujula-estado').textContent = Math.abs(rumbo - 90) <= 8
-    ? 'Estás mirando al Oriente.'
-    : 'La rosa gira con tu teléfono. Cuando la flecha dorada del Oriente quede arriba, estarás mirando al Oriente.';
+  brujulaMuestra = ((rumbo % 360) + 360) % 360;
+}
+function brujulaBucle(){
+  if(brujulaMuestra !== null){
+    const rad = brujulaMuestra * Math.PI / 180;
+    if(brujulaSuave === null) brujulaSuave = { x: Math.cos(rad), y: Math.sin(rad) };
+    else{
+      brujulaSuave.x = brujulaSuave.x * 0.82 + Math.cos(rad) * 0.18;
+      brujulaSuave.y = brujulaSuave.y * 0.82 + Math.sin(rad) * 0.18;
+    }
+    let rumbo = Math.atan2(brujulaSuave.y, brujulaSuave.x) * 180 / Math.PI;
+    rumbo = ((rumbo % 360) + 360) % 360;
+    $('#brujula-rosa').setAttribute('transform', `rotate(${-rumbo.toFixed(1)} 100 100)`);
+    const grado = Math.round(rumbo);
+    if(grado !== brujulaUltimoGrado){
+      brujulaUltimoGrado = grado;
+      $('#brujula-rumbo').textContent = `${grado}° · ${PUNTOS[Math.round(rumbo/45) % 8]}`;
+      const dif = Math.abs(rumbo - 90);
+      if(!brujulaOriente && dif <= 6) brujulaOriente = true;
+      else if(brujulaOriente && dif > 11) brujulaOriente = false;
+      $('#brujula-estado').textContent = brujulaOriente
+        ? 'Estás mirando al Oriente.'
+        : 'La rosa gira con tu teléfono. Cuando la flecha dorada del Oriente quede arriba, estarás mirando al Oriente.';
+    }
+  }
+  if(brujulaOn) requestAnimationFrame(brujulaBucle);
 }
 $('#brujula-activar').addEventListener('click', async () => {
   if(brujulaOn) return;
@@ -885,9 +940,10 @@ $('#brujula-activar').addEventListener('click', async () => {
       const p = await DeviceOrientationEvent.requestPermission();
       if(p !== 'granted'){ $('#brujula-estado').textContent = 'Sin permiso del sensor: la rosa queda fija, con el Oriente a la derecha.'; return; }
     }
-    window.addEventListener('deviceorientationabsolute', brujulaGiro, true);
-    window.addEventListener('deviceorientation', brujulaGiro, true);
+    const eventoBrujula = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+    window.addEventListener(eventoBrujula, brujulaGiro, true);
     brujulaOn = true;
+    requestAnimationFrame(brujulaBucle);
     $('#brujula-estado').textContent = 'Brújula activa. Gira el teléfono y busca la flecha dorada.';
   }catch(err){
     $('#brujula-estado').textContent = 'Este aparato no ofreció su sensor: la rosa queda fija, con el Oriente a la derecha.';
