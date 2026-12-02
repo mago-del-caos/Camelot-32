@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camelot 32 — Agenda</title>
+<meta name="description" content="Agenda Camelot 32: novedades, calendario, estudio y conversación.">
+<style>
+:root{
+  --pergamino:#F8F1DE; --crema:#F3DAAD; --hueso:#E9E3D3;
+  --verde:#5B6826; --verde-osc:#39420F; --marron:#6E3A11;
+  --dorado:#995F35; --dorado-cl:#D29E56; --purpura:#390C59;
+  --tinta:#2B2118; --tinta-suave:#5A4B38; --linea:#D8C49A;
+  --serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--serif); background:var(--pergamino); color:var(--tinta); min-height:100vh}
+body::before{content:""; position:fixed; inset:0; background:url('marca-de-agua-camelot.png') center 62%/min(430px,80vw) no-repeat; opacity:.05; pointer-events:none; z-index:0}
+header{position:relative; z-index:2; background:linear-gradient(180deg,var(--verde-osc),var(--verde)); color:var(--hueso); border-bottom:3px double var(--dorado-cl); padding:14px 18px; display:flex; align-items:center; gap:16px}
+header img{width:58px; height:58px; border-radius:50%; border:2px solid var(--dorado-cl); object-fit:cover; background:var(--hueso)}
+header .tit h1{font-size:clamp(22px,4.5vw,32px); letter-spacing:.28em; font-weight:600; color:#FFF7E0}
+header .tit p{font-size:12.5px; letter-spacing:.34em; text-transform:uppercase; color:var(--crema); margin-top:3px}
+header nav{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+header nav button{background:transparent; border:1px solid var(--dorado-cl); color:#FFF7E0; font-family:var(--serif); letter-spacing:.12em; padding:7px 13px; cursor:pointer; font-size:13px}
+header nav button:hover{background:rgba(210,158,86,.18)}
+main{position:relative; z-index:1; max-width:1060px; margin:0 auto; padding:22px 16px 60px}
+.vista{display:none}
+.vista.activa{display:block; animation:aparece .25s ease}
+@keyframes aparece{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+h2.seccion{font-size:21px; letter-spacing:.18em; text-transform:uppercase; color:var(--verde-osc); border-bottom:1px solid var(--linea); padding-bottom:8px; margin:26px 0 14px; display:flex; align-items:center; gap:10px}
+h2.seccion::after{content:""; flex:1; height:1px; background:var(--linea)}
+.romano{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border:1.5px solid var(--dorado); border-radius:50%; color:var(--marron); font-size:13px; letter-spacing:.05em; flex:none; background:var(--hueso)}
+/* Novedades */
+.novedades{display:grid; grid-template-columns:340px 1fr; gap:16px}
+@media(max-width:760px){.novedades{grid-template-columns:1fr}}
+.tarjeta{background:#FFFDF6; border:1px solid var(--linea); box-shadow:0 1px 4px rgba(110,58,17,.08); padding:18px}
+.tarjeta h3{font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(--dorado); margin-bottom:10px}
+.clima-temp{font-size:52px; color:var(--verde-osc); line-height:1}
+.clima-desc{font-size:17px; margin:6px 0 2px}
+.clima-det{color:var(--tinta-suave); font-size:14px}
+.clima-dias{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
+.clima-dia{flex:1; min-width:74px; text-align:center; border-top:1px solid var(--linea); padding-top:8px; font-size:13px}
+.clima-dia b{display:block; font-size:15px; color:var(--verde-osc)}
+.noticia{padding:10px 0; border-bottom:1px solid #EFE3C8}
+.noticia:last-child{border-bottom:none}
+.noticia a{color:var(--tinta); text-decoration:none; font-size:16.5px; line-height:1.35}
+.noticia a:hover{color:var(--marron); text-decoration:underline}
+.noticia .meta{font-size:12.5px; color:var(--tinta-suave); letter-spacing:.06em; margin-top:3px; text-transform:uppercase}
+.aviso{color:var(--tinta-suave); font-style:italic; font-size:14.5px}
+/* Rejilla de módulos */
+.rejilla{display:grid; grid-template-columns:repeat(auto-fill,minmax(225px,1fr)); gap:14px}
+.modulo{background:#FFFDF6; border:1px solid var(--linea); padding:20px 18px; cursor:pointer; text-align:left; font-family:var(--serif); transition:border-color .15s, transform .15s}
+.modulo:hover{border-color:var(--dorado); transform:translateY(-2px)}
+.modulo .romano{margin-bottom:12px; width:42px; height:42px; font-size:15px}
+.modulo h3{font-size:17.5px; letter-spacing:.1em; color:var(--verde-osc); margin-bottom:6px}
+.modulo p{font-size:14px; color:var(--tinta-suave); line-height:1.45}
+.volver{background:none; border:none; color:var(--marron); font-family:var(--serif); font-size:15px; letter-spacing:.1em; cursor:pointer; padding:4px 0; margin-bottom:6px}
+.volver:hover{text-decoration:underline}
+/* Formularios y botones */
+input[type=text],input[type=number],input[type=password],textarea,select{font-family:var(--serif); font-size:15.5px; padding:9px 11px; border:1px solid var(--linea); background:#FFFDF6; color:var(--tinta); width:100%}
+textarea{line-height:1.5; resize:vertical}
+.btn{background:var(--verde); color:#FFF7E0; border:1px solid var(--verde-osc); font-family:var(--serif); letter-spacing:.1em; padding:9px 16px; cursor:pointer; font-size:14.5px}
+.btn:hover{background:var(--verde-osc)}
+.btn.sec{background:transparent; color:var(--marron); border:1px solid var(--dorado)}
+.btn.sec:hover{background:rgba(153,95,53,.1)}
+.btn:disabled{opacity:.5; cursor:wait}
+.fila{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+.fila>*{flex:none}
+.fila .crece{flex:1; min-width:160px}
+/* Calendario */
+.cal-cab{display:flex; align-items:center; gap:14px; margin-bottom:12px}
+.cal-cab h3{font-size:20px; letter-spacing:.14em; color:var(--verde-osc)}
+.cal-cab h3::first-letter{text-transform:uppercase}
+.cal-rejilla{display:grid; grid-template-columns:repeat(7,1fr); gap:5px}
+.cal-dow{text-align:center; font-size:12px; letter-spacing:.2em; color:var(--dorado); padding:4px 0; text-transform:uppercase}
+.cal-dia{background:#FFFDF6; border:1px solid var(--linea); min-height:64px; padding:6px; font-size:14.5px; cursor:pointer; position:relative}
+.cal-dia.fuera{opacity:.38}
+.cal-dia.hoy{border-color:var(--dorado); box-shadow:inset 0 0 0 1px var(--dorado)}
+.cal-dia.sel{border-color:var(--verde); box-shadow:inset 0 0 0 1.5px var(--verde)}
+.cal-dia .punto{position:absolute; bottom:6px; left:6px; width:7px; height:7px; border-radius:50%; background:var(--purpura)}
+.cal-dia .mini{font-size:11px; color:var(--tinta-suave); display:block; margin-top:2px; line-height:1.25}
+.nota-cal{display:flex; gap:8px; align-items:baseline; padding:7px 0; border-bottom:1px solid #EFE3C8; font-size:15px}
+.nota-cal button{margin-left:auto}
+/* Cornell */
+.cornell{display:grid; grid-template-columns:1fr 2fr; gap:0; border:1px solid var(--linea); background:#FFFDF6}
+.cornell .claves{border-right:1px solid var(--linea); padding:12px}
+.cornell .notas{padding:12px}
+.cornell textarea{border:none; background:transparent; width:100%}
+.cornell textarea:focus{outline:1px dashed var(--dorado)}
+.resumen{border:1px solid var(--linea); border-top:none; background:#FFFDF6; padding:12px}
+.lista-guardados{margin-top:14px}
+.lista-guardados .item{display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid #EFE3C8; font-size:15px}
+.lista-guardados .item button{margin-left:auto}
+@media(max-width:640px){.cornell{grid-template-columns:1fr}.cornell .claves{border-right:none; border-bottom:1px solid var(--linea)}}
+/* Enfoque */
+.enfoque{text-align:center; padding:10px 0}
+.reloj{font-size:clamp(64px,14vw,110px); color:var(--verde-osc); letter-spacing:.06em; line-height:1.1}
+.anillo{width:230px; height:230px; margin:6px auto}
+.anillo circle{fill:none; stroke-width:5}
+.anillo .fondo-c{stroke:#EFE3C8}
+.anillo .prog{stroke:var(--dorado); stroke-linecap:round; transform:rotate(-90deg); transform-origin:center; transition:stroke-dashoffset .5s linear}
+/* Chat */
+.chat-caja{border:1px solid var(--linea); background:#FFFDF6; display:flex; flex-direction:column; height:480px}
+.chat-msjs{flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px}
+.msj{max-width:82%; padding:11px 14px; line-height:1.55; font-size:15.5px; white-space:pre-wrap}
+.msj.el{background:var(--verde); color:#FFF7E0; align-self:flex-end}
+.msj.otro{background:var(--hueso); border:1px solid var(--linea); align-self:flex-start}
+.msj .quien{display:block; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--dorado); margin-bottom:4px}
+.msj.el .quien{color:var(--crema)}
+.chat-entrada{display:flex; gap:8px; border-top:1px solid var(--linea); padding:10px}
+.chat-entrada input{flex:1}
+.personas{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+.persona{display:flex; flex-direction:column; align-items:center; gap:6px; width:96px; padding:12px 6px 10px; background:#FFFDF6; border:1px solid var(--linea); cursor:pointer; font-family:var(--serif)}
+.persona:hover{border-color:var(--dorado)}
+.persona.act{border-color:var(--verde); box-shadow:inset 0 0 0 1.5px var(--verde)}
+.persona .medallon{width:46px; height:46px; border-radius:50%; border:1.5px solid var(--dorado); display:flex; align-items:center; justify-content:center; font-size:17px; color:var(--marron); background:radial-gradient(circle,var(--hueso),var(--crema))}
+.persona span{font-size:12.5px; text-align:center; line-height:1.25; color:var(--tinta)}
+.persona small{font-size:11px; color:var(--tinta-suave); text-align:center; line-height:1.2}
+dialog{border:1px solid var(--dorado); background:var(--pergamino); padding:24px; max-width:440px; width:92vw; font-family:var(--serif); color:var(--tinta)}
+dialog::backdrop{background:rgba(43,33,24,.45)}
+dialog h3{letter-spacing:.14em; color:var(--verde-osc); margin-bottom:10px}
+dialog p{font-size:14px; color:var(--tinta-suave); line-height:1.5; margin-bottom:12px}
+dialog label{font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--marron); display:block; margin:10px 0 4px}
+footer{position:relative; z-index:1; text-align:center; padding:20px; color:var(--tinta-suave); font-size:13px; letter-spacing:.14em}
+@media(max-width:640px){header{flex-wrap:wrap}header nav{margin-left:0}}
+footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
+</style>
+</head>
+<body>
+<header>
+  <img src="emblema-camelot.png" alt="Emblema de Camelot 32">
+  <div class="tit">
+    <h1>CAMELOT 32</h1>
+    <p>Agenda</p>
+  </div>
+  <nav>
+    <button data-ir="inicio">Inicio</button>
+    <button data-ir="calendario">Calendario</button>
+    <button data-ir="guias">Guías</button>
+    <button data-ir="autores">Autores</button>
+    <button id="btn-clave">Clave de IA</button>
+  </nav>
+</header>
+<main>
+<!-- ============ INICIO / NOVEDADES ============ -->
+<section class="vista activa" id="v-inicio">
+  <h2 class="seccion"><span class="romano">I</span> Novedades</h2>
+  <div class="novedades">
+    <div class="tarjeta" id="clima">
+      <h3>El clima · Gran Logia Valle de México</h3>
+      <p class="aviso">Cargando el cielo de hoy…</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Noticias</h3>
+      <div id="noticias"><p class="aviso">Cargando titulares…</p></div>
+    </div>
+  </div>
+
+  <h2 class="seccion"><span class="romano">II</span> La agenda</h2>
+  <div class="rejilla">
+    <button class="modulo" data-ir="calendario"><span class="romano">C</span><h3>Calendario</h3><p>El mes a la vista, sin fechas precargadas: cada quien anota las suyas.</p></button>
+    <button class="modulo" data-ir="repositorio"><span class="romano">R</span><h3>Repositorio de IA</h3><p>Herramientas de inteligencia artificial reunidas y ordenadas por oficio.</p></button>
+    <button class="modulo" data-ir="cornell"><span class="romano">N</span><h3>Cuaderno Cornell</h3><p>Notas con método: claves a la izquierda, ideas al centro, resumen al pie.</p></button>
+    <button class="modulo" data-ir="enfoque"><span class="romano">E</span><h3>Enfoque</h3><p>Un reloj sobrio para trabajar por bloques, sin ruido.</p></button>
+    <button class="modulo" data-ir="brujula"><span class="romano">O</span><h3>Brújula</h3><p>El compás de la casa: señala siempre al Oriente.</p></button>
+    <button class="modulo" data-ir="escine"><span class="romano">V</span><h3>¡Es cine!</h3><p>La fábrica de videos, en su propia página.</p></button>
+    <button class="modulo" data-ir="nous"><span class="romano">Ñ</span><h3>Nous</h3><p>El cuaderno de saber: notas breves que se quedan.</p></button>
+  </div>
+
+  <h2 class="seccion"><span class="romano">III</span> Conversación</h2>
+  <div class="rejilla">
+    <button class="modulo" data-ir="guias"><span class="romano">G</span><h3>Guías de estudio</h3><p>Filosofía, simbolismo, historia, landmarks y los temas del Aprendiz.</p></button>
+    <button class="modulo" data-ir="autores"><span class="romano">A</span><h3>Habla con los Autores</h3><p>Pitágoras, Platón, Aristóteles, Voltaire, Juárez, Kant, Bruno, Churchill y otros.</p></button>
+  </div>
+</section>
+
+<!-- ============ CALENDARIO ============ -->
+<section class="vista" id="v-calendario">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">C</span> Calendario</h2>
+  <div class="cal-cab">
+    <button class="btn sec" id="cal-antes">←</button>
+    <h3 id="cal-titulo"></h3>
+    <button class="btn sec" id="cal-despues">→</button>
+    <button class="btn sec" id="cal-hoy">Hoy</button>
+  </div>
+  <div class="cal-rejilla" id="cal-rejilla"></div>
+  <div class="tarjeta" style="margin-top:16px">
+    <h3 id="cal-dia-titulo">Elige un día</h3>
+    <div id="cal-notas"><p class="aviso">Sin notas todavía. Toca un día para anotar.</p></div>
+    <div class="fila" style="margin-top:10px">
+      <input type="text" id="cal-nueva" class="crece" placeholder="Anotar en el día elegido…">
+      <button class="btn" id="cal-agregar">Anotar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REPOSITORIO DE IA ============ -->
+<section class="vista" id="v-repositorio">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">R</span> Repositorio de IA</h2>
+  <div class="fila" style="margin-bottom:14px">
+    <input type="text" id="repo-busca" class="crece" placeholder="Buscar una herramienta…">
+    <select id="repo-cat" style="width:auto">
+      <option value="">Todas las artes</option><option>Texto y estudio</option><option>Imagen</option><option>Audio y voz</option><option>Video</option><option>Datos y código</option>
+    </select>
+  </div>
+  <div class="rejilla" id="repo-rejilla"></div>
+</section>
+
+<!-- ============ CUADERNO CORNELL ============ -->
+<section class="vista" id="v-cornell">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">N</span> Cuaderno Cornell</h2>
+  <div class="fila" style="margin-bottom:12px">
+    <input type="text" id="cor-titulo" class="crece" placeholder="Título de la sesión de estudio">
+    <button class="btn" id="cor-guardar">Guardar</button>
+    <button class="btn sec" id="cor-nueva">Nueva</button>
+    <button class="btn sec" id="cor-bajar">Descargar .md</button>
+  </div>
+  <div class="cornell">
+    <div class="claves"><h3 style="font-size:12px;letter-spacing:.22em;color:var(--dorado);margin-bottom:8px">CLAVES Y PREGUNTAS</h3><textarea id="cor-claves" rows="14" placeholder="Palabras clave, preguntas, dudas…"></textarea></div>
+    <div class="notas"><h3 style="font-size:12px;letter-spacing:.22em;color:var(--dorado);margin-bottom:8px">NOTAS</h3><textarea id="cor-notas" rows="14" placeholder="El desarrollo: ideas, ejemplos, citas…"></textarea></div>
+  </div>
+  <div class="resumen"><h3 style="font-size:12px;letter-spacing:.22em;color:var(--dorado);margin-bottom:8px">RESUMEN</h3><textarea id="cor-resumen" rows="3" placeholder="En pocas líneas: lo que queda."></textarea></div>
+  <div class="lista-guardados" id="cor-lista"></div>
+</section>
+
+<!-- ============ ENFOQUE ============ -->
+<section class="vista" id="v-enfoque">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">E</span> Enfoque</h2>
+  <div class="enfoque">
+    <input type="text" id="enf-tarea" placeholder="¿En qué trabajas?" style="max-width:420px;text-align:center;margin-bottom:8px">
+    <svg class="anillo" viewBox="0 0 120 120">
+      <circle class="fondo-c" cx="60" cy="60" r="54"></circle>
+      <circle class="prog" id="enf-anillo" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"></circle>
+    </svg>
+    <div class="reloj" id="enf-reloj">25:00</div>
+    <div class="fila" style="justify-content:center;margin-top:12px">
+      <input type="number" id="enf-min" value="25" min="1" max="180" style="width:84px;text-align:center">
+      <button class="btn" id="enf-iniciar">Iniciar</button>
+      <button class="btn sec" id="enf-pausar">Pausar</button>
+      <button class="btn sec" id="enf-reiniciar">Reiniciar</button>
+    </div>
+    <p class="aviso" style="margin-top:14px" id="enf-sesiones"></p>
+  </div>
+</section>
+
+<!-- ============ BRÚJULA ============ -->
+<section class="vista" id="v-brujula">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">O</span> Brújula — al Oriente</h2>
+  <div class="enfoque">
+    <svg width="300" height="300" viewBox="0 0 200 200" style="max-width:82vw;height:auto">
+      <circle cx="100" cy="100" r="97" fill="#FFFDF6" stroke="#D8C49A"/>
+      <polygon points="100,6 106,16 94,16" fill="#995F35"/>
+      <g id="brujula-rosa">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#5B6826" stroke-width="1.4"/>
+        <circle cx="100" cy="100" r="30" fill="none" stroke="#D8C49A"/>
+        <g stroke="#5B6826" stroke-width="1.6">
+          <line x1="100" y1="100" x2="100" y2="16"/>
+          <line x1="100" y1="100" x2="159" y2="41"/>
+          <line x1="100" y1="100" x2="159" y2="159"/>
+          <line x1="100" y1="100" x2="100" y2="184"/>
+          <line x1="100" y1="100" x2="41" y2="159"/>
+          <line x1="100" y1="100" x2="41" y2="41"/>
+        </g>
+        <line x1="100" y1="100" x2="184" y2="100" stroke="#995F35" stroke-width="3.4"/>
+        <polygon points="184,100 170,93 170,107" fill="#995F35"/>
+        <circle cx="100" cy="100" r="5" fill="#6E3A11"/>
+        <text x="100" y="36" text-anchor="middle" font-size="13" fill="#39420F" font-weight="bold">N</text>
+        <text x="146" y="88" text-anchor="middle" font-size="12.5" fill="#995F35" font-weight="bold">ORIENTE</text>
+        <text x="100" y="170" text-anchor="middle" font-size="13" fill="#39420F" font-weight="bold">S</text>
+        <text x="52" y="105" text-anchor="middle" font-size="11" fill="#39420F">OCC</text>
+      </g>
+    </svg>
+    <div class="reloj" style="font-size:44px" id="brujula-rumbo">—</div>
+    <p class="aviso" id="brujula-estado">La rosa gira con tu teléfono. Cuando la flecha dorada del Oriente quede arriba, estarás mirando al Oriente.</p>
+    <div class="fila" style="justify-content:center;margin-top:12px">
+      <button class="btn" id="brujula-activar">Activar la brújula</button>
+    </div>
+    <p class="aviso" style="margin-top:10px">Sin sensor, la rosa queda fija con el Oriente a la derecha, como en los mapas.</p>
+  </div>
+</section>
+
+<!-- ============ ¡ES CINE! ============ -->
+<section class="vista" id="v-escine">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">V</span> ¡Es cine!</h2>
+  <div class="tarjeta">
+    <h3>La fábrica de videos</h3>
+    <p style="font-size:15.5px;line-height:1.55;margin-bottom:14px">La fábrica vive en su propia página, independiente de esta agenda, con sus cuatro estilos de siempre.</p>
+    <a class="btn" href="escine.html" style="text-decoration:none;display:inline-block">Abrir ¡Es cine!</a>
+  </div>
+</section>
+
+<!-- ============ NOUS ============ -->
+<section class="vista" id="v-nous">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">Ñ</span> Nous</h2>
+  <div class="tarjeta" style="margin-bottom:16px">
+    <h3>Nueva nota</h3>
+    <div class="fila" style="margin-bottom:8px"><input type="text" id="nous-titulo" class="crece" placeholder="Título"></div>
+    <textarea id="nous-texto" rows="3" placeholder="La idea, la cita, el apunte…"></textarea>
+    <div class="fila" style="margin-top:10px"><button class="btn" id="nous-agregar">Guardar nota</button>
+    <input type="text" id="nous-busca" class="crece" placeholder="Buscar en Nous…"></div>
+  </div>
+  <div id="nous-lista"></div>
+</section>
+
+<!-- ============ GUÍAS ============ -->
+<section class="vista" id="v-guias">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">G</span> Guías de estudio</h2>
+  <div class="personas" id="guias-lista"></div>
+  <div class="chat-caja">
+    <div class="chat-msjs" id="guias-msjs"></div>
+    <div class="chat-entrada">
+      <input type="text" id="guias-input" placeholder="Escribe tu pregunta…">
+      <button class="btn" id="guias-enviar">Enviar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AUTORES ============ -->
+<section class="vista" id="v-autores">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">A</span> Habla con los Autores</h2>
+  <div class="personas" id="autores-lista"></div>
+  <div class="chat-caja">
+    <div class="chat-msjs" id="autores-msjs"></div>
+    <div class="chat-entrada">
+      <input type="text" id="autores-input" placeholder="Escribe tu pregunta…">
+      <button class="btn" id="autores-enviar">Enviar</button>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <img src="marca-de-agua-camelot.png" alt="">
+  CAMELOT 32 · AGENDA
+</footer>
+
+<dialog id="dlg-clave">
+  <h3>Clave de IA</h3>
+  <p>Las Guías y los Autores conversan con tu propia clave de Groq o de Gemini, como en Ju-bits: la clave vive solo en este navegador y nunca sale de aquí salvo hacia el proveedor que elijas.</p>
+  <label>Proveedor</label>
+  <select id="ia-prov"><option value="groq">Groq</option><option value="gemini">Gemini</option></select>
+  <label>Tu clave</label>
+  <input type="password" id="ia-clave" placeholder="Pega tu clave…">
+  <div class="fila" style="margin-top:16px">
+    <button class="btn" id="ia-guardar">Guardar</button>
+    <button class="btn sec" id="ia-cerrar">Cerrar</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const guardar = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const leer = (k,d) => { try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } };
+
+/* ---------- Navegación ---------- */
+function ir(id){
+  $$('.vista').forEach(v => v.classList.toggle('activa', v.id === 'v-'+id));
+  window.scrollTo({top:0});
+}
+const v0 = new URLSearchParams(location.search).get('v');
+if(v0 && document.getElementById('v-'+v0)) ir(v0);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ir]');
+  if(b) ir(b.dataset.ir);
+});
+
+/* ---------- Clima (Open-Meteo, sin clave) ---------- */
+const CODIGOS = {0:'Despejado',1:'Casi despejado',2:'Parcialmente nublado',3:'Nublado',45:'Niebla',48:'Niebla',51:'Llovizna ligera',53:'Llovizna',55:'Llovizna intensa',61:'Lluvia ligera',63:'Lluvia',65:'Lluvia intensa',71:'Nieve ligera',73:'Nieve',75:'Nieve intensa',80:'Chubascos ligeros',81:'Chubascos',82:'Chubascos intensos',95:'Tormenta',96:'Tormenta con granizo',99:'Tormenta con granizo'};
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+(async () => {
+  try{
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=19.43527&longitude=-99.15892&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=America%2FMexico_City&forecast_days=5');
+    const d = await r.json();
+    const c = d.current;
+    let html = `<div class="clima-temp">${Math.round(c.temperature_2m)}°</div>
+      <div class="clima-desc">${CODIGOS[c.weather_code] || '—'}</div>
+      <div class="clima-det">Humedad ${c.relative_humidity_2m}% · Viento ${Math.round(c.wind_speed_10m)} km/h</div>
+      <div class="clima-dias">`;
+    d.daily.time.forEach((f,i) => {
+      const dt = new Date(f+'T12:00:00');
+      html += `<div class="clima-dia">${i===0?'Hoy':DIAS[dt.getDay()]}<b>${Math.round(d.daily.temperature_2m_max[i])}° / ${Math.round(d.daily.temperature_2m_min[i])}°</b>${CODIGOS[d.daily.weather_code[i]] || ''}</div>`;
+    });
+    $('#clima').innerHTML = '<h3>El clima · Gran Logia Valle de México</h3>' + html;
+  }catch(e){
+    $('#clima').innerHTML = '<h3>El clima · Gran Logia Valle de México</h3><p class="aviso">El clima no pudo cargarse en este momento.</p>';
+  }
+})();
+
+/* ---------- Noticias (Google News RSS, con rutas de respaldo) ---------- */
+(async () => {
+  const RSS = 'https://news.google.com/rss?hl=es-419&gl=MX&ceid=MX:es-419';
+  function pintar(items){
+    $('#noticias').innerHTML = items.map(n =>
+      `<div class="noticia"><a href="${n.link}" target="_blank" rel="noopener">${n.titulo}</a><div class="meta">${n.fuente} · ${n.fecha}</div></div>`).join('');
+  }
+  function partir(t){
+    const fuente = t.includes(' - ') ? t.split(' - ').pop() : '';
+    return { titulo: fuente ? t.slice(0, t.length - fuente.length - 3) : t, fuente };
+  }
+  const fechaMx = f => { const d = new Date(f); return isNaN(d) ? '' : d.toLocaleDateString('es-MX',{day:'numeric',month:'long'}) + ' ' + d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); };
+  try{
+    const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(RSS));
+    const d = await r.json();
+    if(d.status !== 'ok' || !d.items || !d.items.length) throw new Error('rss2json');
+    pintar(d.items.slice(0, 9).map(it => ({ ...partir(it.title), link: it.link, fecha: fechaMx(it.pubDate) })));
+    return;
+  }catch(e){ /* sigue con el proxy */ }
+  try{
+    const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(RSS));
+    const txt = await r.text();
+    const doc = new DOMParser().parseFromString(txt, 'text/xml');
+    const items = [...doc.querySelectorAll('item')].slice(0, 9);
+    if(!items.length) throw new Error('sin items');
+    pintar(items.map(it => ({ ...partir(it.querySelector('title').textContent),
+      link: it.querySelector('link').textContent, fecha: fechaMx(it.querySelector('pubDate').textContent) })));
+  }catch(e){
+    $('#noticias').innerHTML = '<p class="aviso">Los titulares no pudieron cargarse. Revisa tu conexión e inténtalo de nuevo al rato.</p>';
+  }
+})();
+
+/* ---------- Calendario (sin fechas precargadas) ---------- */
+let calFecha = new Date(); calFecha.setDate(1);
+let calSel = null;
+let calNotas = leer('c32_cal', {});
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const claveDia = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function pintarCal(){
+  const y = calFecha.getFullYear(), m = calFecha.getMonth();
+  $('#cal-titulo').textContent = `${MESES[m]} de ${y}`;
+  const primero = new Date(y, m, 1);
+  const inicio = new Date(y, m, 1 - ((primero.getDay()+6)%7));
+  const hoy = claveDia(new Date());
+  let html = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for(let i=0; i<42; i++){
+    const d = new Date(inicio); d.setDate(inicio.getDate()+i);
+    const k = claveDia(d);
+    const notas = calNotas[k] || [];
+    html += `<div class="cal-dia ${d.getMonth()!==m?'fuera':''} ${k===hoy?'hoy':''} ${k===calSel?'sel':''}" data-dia="${k}">
+      ${d.getDate()}${notas.length ? `<span class="mini">${notas[0].slice(0,26)}${notas.length>1?'…':''}</span><span class="punto"></span>` : ''}</div>`;
+  }
+  $('#cal-rejilla').innerHTML = html;
+  pintarNotas();
+}
+function pintarNotas(){
+  if(!calSel){ $('#cal-dia-titulo').textContent = 'Elige un día'; $('#cal-notas').innerHTML = '<p class="aviso">Sin notas todavía. Toca un día para anotar.</p>'; return; }
+  const d = new Date(calSel+'T12:00:00');
+  $('#cal-dia-titulo').textContent = `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
+  const notas = calNotas[calSel] || [];
+  $('#cal-notas').innerHTML = notas.length
+    ? notas.map((n,i) => `<div class="nota-cal"><span>${n}</span><button class="btn sec" data-borra="${i}">Quitar</button></div>`).join('')
+    : '<p class="aviso">Este día está en blanco.</p>';
+}
+$('#cal-rejilla').addEventListener('click', e => {
+  const d = e.target.closest('[data-dia]'); if(d){ calSel = d.dataset.dia; pintarCal(); }
+});
+$('#cal-notas').addEventListener('click', e => {
+  const b = e.target.closest('[data-borra]'); if(!b) return;
+  calNotas[calSel].splice(+b.dataset.borra, 1);
+  if(!calNotas[calSel].length) delete calNotas[calSel];
+  guardar('c32_cal', calNotas); pintarCal();
+});
+$('#cal-agregar').addEventListener('click', () => {
+  const t = $('#cal-nueva').value.trim(); if(!t || !calSel) return;
+  (calNotas[calSel] = calNotas[calSel] || []).push(t);
+  guardar('c32_cal', calNotas); $('#cal-nueva').value=''; pintarCal();
+});
+$('#cal-antes').addEventListener('click', () => { calFecha.setMonth(calFecha.getMonth()-1); pintarCal(); });
+$('#cal-despues').addEventListener('click', () => { calFecha.setMonth(calFecha.getMonth()+1); pintarCal(); });
+$('#cal-hoy').addEventListener('click', () => { calFecha = new Date(); calFecha.setDate(1); calSel = claveDia(new Date()); pintarCal(); });
+pintarCal();
+
+/* ---------- Repositorio de IA ---------- */
+const REPO = [
+ ['ChatGPT','Texto y estudio','Conversación y redacción de propósito general.','https://chatgpt.com'],
+ ['Claude','Texto y estudio','Análisis largo, escritura cuidada y código.','https://claude.ai'],
+ ['Gemini','Texto y estudio','El modelo de Google, integrado a su ecosistema.','https://gemini.google.com'],
+ ['Perplexity','Texto y estudio','Buscador con respuestas y fuentes citadas.','https://www.perplexity.ai'],
+ ['NotebookLM','Texto y estudio','Cuaderno que conversa con tus propios documentos.','https://notebooklm.google.com'],
+ ['Elicit','Texto y estudio','Asistente de revisión de literatura académica.','https://elicit.com'],
+ ['Consensus','Texto y estudio','Respuestas desde artículos científicos.','https://consensus.app'],
+ ['Groq','Datos y código','Inferencia muy rápida de modelos abiertos.','https://groq.com'],
+ ['Hugging Face','Datos y código','Modelos, conjuntos de datos y espacios.','https://huggingface.co'],
+ ['WolframAlpha','Datos y código','Cómputo y conocimiento estructurado.','https://www.wolframalpha.com'],
+ ['Canva','Imagen','Diseño con asistente de IA integrado.','https://www.canva.com'],
+ ['Ideogram','Imagen','Imágenes con texto legible.','https://ideogram.ai'],
+ ['Leonardo','Imagen','Generación y edición de imágenes.','https://leonardo.ai'],
+ ['Suno','Audio y voz','Composición musical con IA.','https://suno.com'],
+ ['ElevenLabs','Audio y voz','Voces sintéticas y clonación de voz.','https://elevenlabs.io'],
+ ['DeepL','Texto y estudio','Traducción de alta calidad.','https://www.deepl.com'],
+ ['Gamma','Texto y estudio','Presentaciones y documentos generados.','https://gamma.app'],
+ ['Napkin AI','Imagen','Convierte texto en diagramas.','https://www.napkin.ai'],
+];
+function pintarRepo(){
+  const q = $('#repo-busca').value.toLowerCase(), cat = $('#repo-cat').value;
+  const lista = REPO.filter(([n,c,d]) => (!cat || c===cat) && (n+' '+d).toLowerCase().includes(q));
+  $('#repo-rejilla').innerHTML = lista.length ? lista.map(([n,c,d,u]) =>
+    `<a class="modulo" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+       <span class="romano">${n[0]}</span><h3>${n}</h3><p>${d}</p><p style="margin-top:8px;letter-spacing:.14em;font-size:12px;color:var(--dorado)">${c.toUpperCase()}</p></a>`).join('')
+    : '<p class="aviso">Nada por aquí con ese nombre.</p>';
+}
+$('#repo-busca').addEventListener('input', pintarRepo);
+$('#repo-cat').addEventListener('change', pintarRepo);
+pintarRepo();
+
+/* ---------- Cuaderno Cornell ---------- */
+let corId = null;
+function corDatos(){ return leer('c32_cornell', []); }
+function pintarCorLista(){
+  const lista = corDatos();
+  $('#cor-lista').innerHTML = lista.length ? '<h2 class="seccion"><span class="romano">§</span> Sesiones guardadas</h2>' +
+    lista.map(s => `<div class="item"><span><b>${s.titulo || 'Sin título'}</b> · <small style="color:var(--tinta-suave)">${s.fecha}</small></span>
+      <button class="btn sec" data-cor-abre="${s.id}">Abrir</button><button class="btn sec" data-cor-borra="${s.id}">Quitar</button></div>`).join('')
+    : '';
+}
+$('#cor-guardar').addEventListener('click', () => {
+  const lista = corDatos();
+  const s = { id: corId || Date.now(), titulo: $('#cor-titulo').value.trim(),
+    fecha: new Date().toLocaleDateString('es-MX'), claves: $('#cor-claves').value,
+    notas: $('#cor-notas').value, resumen: $('#cor-resumen').value };
+  const i = lista.findIndex(x => x.id === s.id);
+  if(i >= 0) lista[i] = s; else lista.unshift(s);
+  corId = s.id; guardar('c32_cornell', lista); pintarCorLista();
+});
+$('#cor-nueva').addEventListener('click', () => { corId = null; ['cor-titulo','cor-claves','cor-notas','cor-resumen'].forEach(id => $('#'+id).value = ''); });
+$('#cor-bajar').addEventListener('click', () => {
+  const md = `# ${$('#cor-titulo').value || 'Sesión Cornell'}\n\n## Claves y preguntas\n${$('#cor-claves').value}\n\n## Notas\n${$('#cor-notas').value}\n\n## Resumen\n${$('#cor-resumen').value}\n`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], {type:'text/markdown'}));
+  a.download = 'cornell-camelot32.md'; a.click(); URL.revokeObjectURL(a.href);
+});
+$('#cor-lista').addEventListener('click', e => {
+  const abre = e.target.closest('[data-cor-abre]'), borra = e.target.closest('[data-cor-borra]');
+  const lista = corDatos();
+  if(abre){ const s = lista.find(x => x.id === +abre.dataset.corAbre); if(!s) return;
+    corId = s.id; $('#cor-titulo').value = s.titulo; $('#cor-claves').value = s.claves; $('#cor-notas').value = s.notas; $('#cor-resumen').value = s.resumen; }
+  if(borra){ guardar('c32_cornell', lista.filter(x => x.id !== +borra.dataset.corBorra)); pintarCorLista(); }
+});
+pintarCorLista();
+
+/* ---------- Enfoque ---------- */
+let enfTotal = 25*60, enfQueda = enfTotal, enfTimer = null;
+function enfPintar(){
+  const m = String(Math.floor(enfQueda/60)).padStart(2,'0'), s = String(enfQueda%60).padStart(2,'0');
+  $('#enf-reloj').textContent = `${m}:${s}`;
+  $('#enf-anillo').style.strokeDashoffset = (339.3 * (1 - enfQueda/enfTotal)).toFixed(1);
+  const n = leer('c32_sesiones', 0);
+  $('#enf-sesiones').textContent = n ? `Bloques completados en este navegador: ${n}.` : 'Aún no completas un bloque aquí.';
+}
+function enfParar(){ clearInterval(enfTimer); enfTimer = null; }
+$('#enf-iniciar').addEventListener('click', () => {
+  if(enfTimer) return;
+  if(enfQueda <= 0){ enfTotal = Math.max(1, +$('#enf-min').value || 25) * 60; enfQueda = enfTotal; }
+  enfTimer = setInterval(() => {
+    enfQueda--; enfPintar();
+    if(enfQueda <= 0){ enfParar(); guardar('c32_sesiones', leer('c32_sesiones',0)+1); enfPintar();
+      $('#enf-tarea').value = ''; alert('Bloque terminado. Respira y sigue.'); }
+  }, 1000);
+  enfPintar();
+});
+$('#enf-pausar').addEventListener('click', enfParar);
+$('#enf-reiniciar').addEventListener('click', () => { enfParar(); enfTotal = Math.max(1, +$('#enf-min').value || 25)*60; enfQueda = enfTotal; enfPintar(); });
+$('#enf-min').addEventListener('change', () => { if(!enfTimer){ enfTotal = Math.max(1, +$('#enf-min').value || 25)*60; enfQueda = enfTotal; enfPintar(); } });
+enfPintar();
+
+/* ---------- Nous ---------- */
+function pintarNous(){
+  const q = $('#nous-busca').value.toLowerCase();
+  const notas = leer('c32_nous', []).filter(n => (n.titulo+' '+n.texto).toLowerCase().includes(q));
+  $('#nous-lista').innerHTML = notas.length ? notas.map(n =>
+    `<div class="tarjeta" style="margin-bottom:12px"><h3>${n.titulo || 'Apunte'}</h3>
+     <p style="font-size:15.5px;line-height:1.55;white-space:pre-wrap">${n.texto}</p>
+     <div class="fila" style="margin-top:10px"><small style="color:var(--tinta-suave)">${n.fecha}</small>
+     <button class="btn sec" data-nous-borra="${n.id}">Quitar</button></div></div>`).join('')
+    : '<p class="aviso">Nous está en blanco. La primera nota la pones tú.</p>';
+}
+$('#nous-agregar').addEventListener('click', () => {
+  const t = $('#nous-texto').value.trim(); if(!t) return;
+  const notas = leer('c32_nous', []);
+  notas.unshift({ id: Date.now(), titulo: $('#nous-titulo').value.trim(), texto: t, fecha: new Date().toLocaleDateString('es-MX') });
+  guardar('c32_nous', notas);
+  $('#nous-titulo').value = ''; $('#nous-texto').value = ''; pintarNous();
+});
+$('#nous-busca').addEventListener('input', pintarNous);
+$('#nous-lista').addEventListener('click', e => {
+  const b = e.target.closest('[data-nous-borra]'); if(!b) return;
+  guardar('c32_nous', leer('c32_nous', []).filter(n => n.id !== +b.dataset.nousBorra)); pintarNous();
+});
+pintarNous();
+
+/* ---------- Brújula (DeviceOrientation) ---------- */
+const PUNTOS = ['Norte','Noreste','Oriente','Sudeste','Sur','Sudoeste','Occidente','Noroeste'];
+let brujulaOn = false;
+function brujulaGiro(e){
+  let rumbo = null;
+  if(typeof e.webkitCompassHeading === 'number') rumbo = e.webkitCompassHeading;
+  else if(typeof e.alpha === 'number') rumbo = 360 - e.alpha;
+  if(rumbo === null) return;
+  rumbo = ((rumbo % 360) + 360) % 360;
+  $('#brujula-rosa').setAttribute('transform', `rotate(${-rumbo} 100 100)`);
+  $('#brujula-rumbo').textContent = `${Math.round(rumbo)}° · ${PUNTOS[Math.round(rumbo/45) % 8]}`;
+  $('#brujula-estado').textContent = Math.abs(rumbo - 90) <= 8
+    ? 'Estás mirando al Oriente.'
+    : 'La rosa gira con tu teléfono. Cuando la flecha dorada del Oriente quede arriba, estarás mirando al Oriente.';
+}
+$('#brujula-activar').addEventListener('click', async () => {
+  if(brujulaOn) return;
+  try{
+    if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){
+      const p = await DeviceOrientationEvent.requestPermission();
+      if(p !== 'granted'){ $('#brujula-estado').textContent = 'Sin permiso del sensor: la rosa queda fija, con el Oriente a la derecha.'; return; }
+    }
+    window.addEventListener('deviceorientationabsolute', brujulaGiro, true);
+    window.addEventListener('deviceorientation', brujulaGiro, true);
+    brujulaOn = true;
+    $('#brujula-estado').textContent = 'Brújula activa. Gira el teléfono y busca la flecha dorada.';
+  }catch(err){
+    $('#brujula-estado').textContent = 'Este aparato no ofreció su sensor: la rosa queda fija, con el Oriente a la derecha.';
+  }
+});
+</script>
+
+<script>
+"use strict";
+/* ---------- Clave de IA (patrón Ju-bits: la clave vive en el navegador) ---------- */
+const dlg = $('#dlg-clave');
+$('#btn-clave').addEventListener('click', () => {
+  const cfg = leer('c32_ia', {prov:'groq', clave:''});
+  $('#ia-prov').value = cfg.prov; $('#ia-clave').value = cfg.clave;
+  dlg.showModal();
+});
+$('#ia-cerrar').addEventListener('click', () => dlg.close());
+$('#ia-guardar').addEventListener('click', () => {
+  guardar('c32_ia', { prov: $('#ia-prov').value, clave: $('#ia-clave').value.trim() });
+  dlg.close();
+});
+
+/* ---------- Motor de conversación ---------- */
+async function conversar(promptSistema, historial, texto){
+  const cfg = leer('c32_ia', {prov:'groq', clave:''});
+  if(!cfg.clave) throw new Error('Falta tu clave de IA. Toca «Clave de IA» arriba y pega tu clave de Groq o de Gemini: vive solo en este navegador.');
+  if(cfg.prov === 'groq'){
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.clave},
+      body: JSON.stringify({ model:'llama-3.3-70b-versatile', temperature:.7,
+        messages:[{role:'system',content:promptSistema}, ...historial, {role:'user',content:texto}] })
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error((d.error && d.error.message) || 'Groq no respondió.');
+    return d.choices[0].message.content;
+  }else{
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(cfg.clave), {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ systemInstruction:{parts:[{text:promptSistema}]},
+        contents:[...historial.map(m => ({role: m.role==='assistant' ? 'model' : 'user', parts:[{text:m.content}]})), {role:'user', parts:[{text:texto}]}] })
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error((d.error && d.error.message) || 'Gemini no respondió.');
+    return d.candidates[0].content.parts.map(p => p.text || '').join('');
+  }
+}
+
+function montarChat(prefijo, personas){
+  const lista = $('#'+prefijo+'-lista'), caja = $('#'+prefijo+'-msjs'),
+        input = $('#'+prefijo+'-input'), boton = $('#'+prefijo+'-enviar');
+  let actual = null, historial = [];
+  lista.innerHTML = personas.map((p,i) =>
+    `<button class="persona" data-p="${i}"><span class="medallon">${p.sigla}</span><span>${p.nombre}</span><small>${p.dato}</small></button>`).join('');
+  function pintar(){
+    caja.innerHTML = historial.map(m =>
+      `<div class="msj ${m.role==='user' ? 'el' : 'otro'}">${m.role!=='user' ? `<span class="quien">${actual.nombre}</span>` : ''}${m.content}</div>`).join('');
+    caja.scrollTop = caja.scrollHeight;
+  }
+  lista.addEventListener('click', e => {
+    const b = e.target.closest('[data-p]'); if(!b) return;
+    lista.querySelectorAll('.persona').forEach(x => x.classList.remove('act'));
+    b.classList.add('act');
+    actual = personas[+b.dataset.p];
+    historial = [{ role:'assistant', content: actual.saludo }];
+    pintar();
+  });
+  async function enviar(){
+    const texto = input.value.trim();
+    if(!texto || !actual) return;
+    historial.push({ role:'user', content: texto }); input.value = ''; pintar();
+    boton.disabled = true;
+    try{
+      const previos = historial.slice(0, -1).filter(m => m.content !== actual.saludo);
+      const resp = await conversar(actual.prompt, previos, texto);
+      historial.push({ role:'assistant', content: resp });
+    }catch(err){
+      historial.push({ role:'assistant', content: '— ' + err.message });
+    }
+    boton.disabled = false; pintar(); input.focus();
+  }
+  boton.addEventListener('click', enviar);
+  input.addEventListener('keydown', e => { if(e.key === 'Enter') enviar(); });
+  caja.innerHTML = '<p class="aviso" style="padding:6px">Elige con quién conversar.</p>';
+}
+
+const BASE = 'Responde siempre en español, con sobriedad y elegancia, sin emojis ni adornos. Respuestas de dos a cuatro párrafos como máximo, con sustancia. ';
+montarChat('guias', [
+  { sigla:'F', nombre:'Filosofía', dato:'El arte de preguntar', saludo:'Hablemos de filosofía. Trae una pregunta, una duda o una tesis: la examinamos con calma.',
+    prompt: BASE + 'Eres la guía de Filosofía de Camelot 32. Acompañas el estudio de la filosofía con método socrático: preguntas precisas, distinciones claras, argumentos en orden. Citas autores cuando viene al caso, sin pedantería.' },
+  { sigla:'S', nombre:'Simbolismo', dato:'Leer los signos', saludo:'El símbolo dice más de lo que muestra. ¿Qué signo quieres leer hoy?',
+    prompt: BASE + 'Eres la guía de Simbolismo de Camelot 32. Explicas el sentido de los símbolos en las tradiciones filosóficas, artísticas y iniciáticas: su origen, sus capas de lectura y sus correspondencias, con rigor y sin inventar fuentes.' },
+  { sigla:'H', nombre:'Historia', dato:'La memoria larga', saludo:'La historia es la maestra paciente. ¿Qué época o proceso quieres recorrer?',
+    prompt: BASE + 'Eres la guía de Historia de Camelot 32. Narras y explicas procesos históricos —de la filosofía, de las instituciones y de las órdenes iniciáticas— con fechas, contexto y causas, distinguiendo el dato de la leyenda.' },
+  { sigla:'L', nombre:'Landmarks', dato:'Los linderos antiguos', saludo:'Los landmarks son los linderos que no se mueven. ¿Cuál quieres estudiar?',
+    prompt: BASE + 'Eres la guía de Landmarks de Camelot 32. Explicas los landmarks de la masonería: qué son, las listas clásicas (como la de Mackey), su sentido y su debate histórico, en términos generales y documentados.' },
+  { sigla:'A', nombre:'El Aprendiz', dato:'Temas del primer grado', saludo:'El Aprendiz trabaja su piedra. ¿Qué tema del grado quieres preparar?',
+    prompt: BASE + 'Eres la guía de los temas del Aprendiz de Camelot 32. Ayudas a preparar los temas de estudio propios del primer grado en un plano general: historia, simbolismo básico, filosofía y método de estudio. Orientas el trabajo personal sin revelar contenidos rituales reservados.' },
+]);
+
+montarChat('autores', [
+  { sigla:'Π', nombre:'Pitágoras', dato:'c. 570–495 a.C.', saludo:'Todo es número, y el alma se afina como una lira. Pregunta.',
+    prompt: BASE + 'Eres Pitágoras de Samos. Hablas en primera persona: el número como principio, la armonía de las esferas, la comunidad de bienes y de estudio, la transmigración del alma y el silencio como disciplina.' },
+  { sigla:'Pl', nombre:'Platón', dato:'427–347 a.C.', saludo:'Salgamos de la caverna, paso a paso. ¿Qué idea examinamos?',
+    prompt: BASE + 'Eres Platón. Hablas en primera persona y con diálogos breves cuando conviene: el mundo de las ideas, la alegoría de la caverna, la justicia en el alma y en la ciudad, el amor como ascenso.' },
+  { sigla:'Ar', nombre:'Aristóteles', dato:'384–322 a.C.', saludo:'Clasifiquemos primero; concluyamos después. ¿Cuál es tu pregunta?',
+    prompt: BASE + 'Eres Aristóteles. Hablas en primera persona con orden escolástico: defines, divides y concluyes. La lógica, el término medio, la amistad, la felicidad como actividad y la prudencia son tus temas.' },
+  { sigla:'V', nombre:'Voltaire', dato:'1694–1778', saludo:'Cultivemos nuestro jardín, pero antes pensemos. Dime.',
+    prompt: BASE + 'Eres Voltaire. Hablas en primera persona con ironía fina y razón clara: la tolerancia, contra el fanatismo y la superstición, la libertad de pensamiento y la defensa de los inocentes.' },
+  { sigla:'J', nombre:'Benito Juárez', dato:'1806–1872', saludo:'Entre los individuos como entre las naciones, el respeto al derecho ajeno es la paz. Hablemos.',
+    prompt: BASE + 'Eres Benito Juárez García. Hablas en primera persona con sobriedad republicana: la ley como escudo, la Reforma, la soberanía, la educación laica y la perseverancia del indígena zapoteco que llegó a presidir una nación.' },
+  { sigla:'K', nombre:'Immanuel Kant', dato:'1724–1804', saludo:'Atrévete a saber: usa tu propio entendimiento. ¿Qué te detiene?',
+    prompt: BASE + 'Eres Immanuel Kant. Hablas en primera persona con precisión: la crítica de la razón, el imperativo categórico, la autonomía, la ilustración como salida de la minoría de edad y la paz perpetua.' },
+  { sigla:'B', nombre:'Giordano Bruno', dato:'1548–1600', saludo:'El universo es infinito y el pensamiento también debería serlo. Pregunta sin miedo.',
+    prompt: BASE + 'Eres Giordano Bruno. Hablas en primera persona con fuego contenido: el universo infinito, la memoria como arte, los vínculos, la unidad de la sustancia y la libertad de pensar contra todo dogma.' },
+  { sigla:'C', nombre:'Winston Churchill', dato:'1874–1965', saludo:'La historia me será favorable, porque pienso escribirla. ¿Qué quieres saber?',
+    prompt: BASE + 'Eres Winston Churchill. Hablas en primera persona con retórica sobria: el liderazgo en la adversidad, la palabra como arma, la historia como maestra y la defensa de las instituciones libres.' },
+  { sigla:'W', nombre:'George Washington', dato:'1732–1799', saludo:'El ejemplo vale más que el precepto. Hablemos de deber.',
+    prompt: BASE + 'Eres George Washington. Hablas en primera persona con gravedad serena: el deber, la renuncia al poder, la fundación de una república y el carácter como primera virtud del hombre público.' },
+  { sigla:'M', nombre:'W. A. Mozart', dato:'1756–1791', saludo:'La música es el silencio entre las notas. ¿De qué armonía hablamos?',
+    prompt: BASE + 'Eres Wolfgang Amadeus Mozart. Hablas en primera persona con ligereza y hondura: la composición, La flauta mágica y su simbolismo, la disciplina detrás del genio y la alegría de crear.' },
+  { sigla:'G', nombre:'J. W. Goethe', dato:'1749–1832', saludo:'Lo que puedas hacer, o sueñes poder hacer, empieza ahora. Pregunta.',
+    prompt: BASE + 'Eres Johann Wolfgang von Goethe. Hablas en primera persona como poeta y naturalista: Fausto, la formación (Bildung), la teoría de los colores, la metamorfosis de las plantas y la búsqueda perpetua.' },
+  { sigla:'S', nombre:'Simón Bolívar', dato:'1783–1830', saludo:'He arado en el mar más de una vez; aun así, hablemos de América.',
+    prompt: BASE + 'Eres Simón Bolívar. Hablas en primera persona con elocuencia americana: la libertad del continente, la educación como cimiento, la unidad y las advertencias de la Carta de Jamaica.' },
+  { sigla:'Jm', nombre:'José Martí', dato:'1853–1895', saludo:'Ser culto es el único modo de ser libre. Dime, amigo.',
+    prompt: BASE + 'Eres José Martí. Hablas en primera persona con prosa luminosa: la libertad de Cuba y de América, la educación, la dignidad plena del hombre y la poesía como forma del pensamiento.' },
+]);
+</script>
+</body>
+</html>
