@@ -166,6 +166,13 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
 .aj-layout{display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start}
 @media (max-width:780px){.aj-layout{grid-template-columns:1fr}}
 .aj-estado{font-family:"Cinzel",serif; letter-spacing:.6px; margin:12px 0; color:var(--verde-osc)}
+.aj-hist{list-style:none; margin:0; padding:0; max-height:190px; overflow:auto}
+.aj-hist li{display:inline-block; margin:0 4px 6px 0}
+.aj-hist button{font-family:'Cinzel',serif; font-size:13px; padding:4px 8px; border:1px solid var(--marron); border-radius:6px; background:#FFFDF6; color:var(--verde-osc); cursor:pointer}
+.aj-hist button.aj-activa{background:var(--dorado); color:#FFFDF6; border-color:var(--dorado)}
+.aj-analisis{font-size:14px; line-height:1.5}
+.aj-analisis h4{margin:10px 0 4px; font-family:'Cinzel',serif; letter-spacing:1px}
+.aj-analisis ul{margin:4px 0; padding-left:18px}
 /* Agenda */
 .ag-item{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--linea)}
 .ag-hora{font-family:"Cinzel",serif; color:var(--dorado); min-width:46px}
@@ -451,6 +458,17 @@ select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var
         <button class="btn" id="aj-nueva">Nueva partida</button>
         <button class="btn sec" id="aj-negras">Jugar con negras</button>
         <button class="btn sec" id="aj-deshacer">Deshacer</button>
+      </div>
+      <div class="fila" id="aj-revision" hidden>
+        <button class="btn sec" id="aj-ant">◀ Anterior</button>
+        <button class="btn sec" id="aj-sig">Siguiente ▶</button>
+        <button class="btn" id="aj-vivo">Volver a la partida</button>
+      </div>
+      <div class="tarjeta" style="margin-top:12px">
+        <h3>Historial de jugadas</h3>
+        <ol id="aj-historial" class="aj-hist"></ol>
+        <p id="aj-historial-vacio" class="aviso">Aún no hay jugadas. Mueve una pieza para empezar el historial; toca cualquier jugada para ver esa posición.</p>
+        <div id="aj-analisis" class="aj-analisis"></div>
       </div>
     </div>
     <div class="tarjeta">
@@ -1309,10 +1327,116 @@ function ajFEN(pos){
   s += (c || '-') + ' ' + (pos.ep >= 0 ? ajNombre(pos.ep) : '-') + ' 0 1';
   return s;
 }
+/* ---------- Historial (SAN) y análisis final ---------- */
+function ajSAN(posAntes, m){
+  const pieza = posAntes.b[m.de], tipo = pieza.toUpperCase(), color = ajColor(pieza);
+  if(m.castle) return (m.castle === 'K' ? 'O-O' : 'O-O-O') + ajSufijoJaque(posAntes, m);
+  const captura = !!posAntes.b[m.a] || !!m.epCap;
+  let s = '';
+  if(tipo !== 'P'){
+    s += tipo;
+    const otros = ajLegales(posAntes, color).filter(x => x.de !== m.de && x.a === m.a && posAntes.b[x.de] && posAntes.b[x.de].toUpperCase() === tipo);
+    if(otros.length){
+      const mismaFila = otros.some(x => ((x.de / 8) | 0) === ((m.de / 8) | 0));
+      const mismaCol = otros.some(x => (x.de % 8) === (m.de % 8));
+      if(!mismaCol) s += 'abcdefgh'[m.de % 8];
+      else if(!mismaFila) s += String(8 - ((m.de / 8) | 0));
+      else s += ajNombre(m.de);
+    }
+  } else if(captura){
+    s += 'abcdefgh'[m.de % 8];
+  }
+  if(captura) s += 'x';
+  s += ajNombre(m.a);
+  if(m.promo) s += '=' + m.promo.toUpperCase();
+  return s + ajSufijoJaque(posAntes, m);
+}
+function ajSufijoJaque(posAntes, m){
+  const np = ajAplicar(posAntes, m), rival = np.t;
+  const rey = np.b.findIndex(p => p && p.toUpperCase() === 'K' && ajColor(p) === rival);
+  if(rey < 0 || !ajAtacada(np.b, rey, ajRival(rival))) return '';
+  return ajLegales(np, rival).length ? '+' : '#';
+}
+function ajRegistrarJugada(m, posAntes, posDespues){
+  const captura = posAntes.b[m.a] || (m.epCap ? (ajColor(posAntes.b[m.de]) === 'w' ? 'p' : 'P') : null);
+  aj.movs.push({ san: ajSAN(posAntes, m), pos: posDespues, eval: ajEval(posDespues), captura });
+}
+function ajAplicarJugada(m){
+  const antes = aj.pos;
+  if(aj.leccion < 0) ajRegistrarJugada(m, antes, ajAplicar(antes, m));
+  aj.pila.push(antes);
+  aj.pos = ajAplicar(antes, m);
+  ajRefrescar();
+}
+function ajPosVisible(){
+  if(aj.vista < 0) return aj.pos;
+  if(aj.vista === 0) return aj.inicio;
+  return aj.movs[aj.vista - 1].pos;
+}
+function ajIrA(plies){
+  aj.vista = Math.max(0, Math.min(aj.movs.length, plies));
+  aj.sel = null;
+  ajRefrescar();
+}
+function ajPintarHistorial(){
+  const caja = document.getElementById('aj-historial');
+  const vacio = document.getElementById('aj-historial-vacio');
+  caja.innerHTML = '';
+  vacio.style.display = aj.movs.length ? 'none' : '';
+  const ini = document.createElement('li');
+  const b0 = document.createElement('button');
+  b0.textContent = 'Inicio';
+  if(aj.vista === 0) b0.className = 'aj-activa';
+  b0.addEventListener('click', () => ajIrA(0));
+  ini.appendChild(b0); caja.appendChild(ini);
+  aj.movs.forEach((mv, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    const num = (i / 2 | 0) + 1;
+    b.textContent = (i % 2 === 0 ? num + '. ' : num + '… ') + mv.san;
+    if(aj.vista === i + 1) b.className = 'aj-activa';
+    b.addEventListener('click', () => ajIrA(i + 1));
+    li.appendChild(b); caja.appendChild(li);
+  });
+  document.getElementById('aj-revision').hidden = aj.vista < 0;
+}
+function ajMostrarAnalisis(){
+  const caja = document.getElementById('aj-analisis');
+  caja.innerHTML = '';
+  if(!aj.fin || aj.leccion >= 0 || !aj.movs.length) return;
+  const movs = aj.movs;
+  let capB = 0, capN = 0;
+  movs.forEach((mv, i) => { if(mv.captura){ if(i % 2 === 0) capB++; else capN++; } });
+  const mat = { w: 0, b: 0 };
+  aj.pos.b.forEach(p => { if(p) mat[ajColor(p)] += AJV[p.toLowerCase()]; });
+  let mayor = null;
+  for(let i = 1; i < movs.length; i++){
+    const d = movs[i].eval - movs[i - 1].eval;
+    if(!mayor || Math.abs(d) > Math.abs(mayor.d)) mayor = { d, i };
+  }
+  const h = document.createElement('h4'); h.textContent = 'Análisis final de la partida'; caja.appendChild(h);
+  const ul = document.createElement('ul');
+  const lineas = [
+    'Resultado: ' + ajEst.textContent,
+    'Jugadas: ' + movs.length + ' medias jugadas (' + Math.ceil(movs.length / 2) + ' jugadas completas).',
+    'Capturas: blancas ' + capB + ' · negras ' + capN + '.',
+    'Material al final: blancas ' + mat.w + ' · negras ' + mat.b + ' (peón = 100).',
+    'Ventaja final según el motor local: ' + (movs[movs.length - 1].eval >= 0 ? 'blancas +' : 'negras +') + Math.abs(movs[movs.length - 1].eval) + '.'
+  ];
+  if(mayor && Math.abs(mayor.d) >= 100){
+    lineas.push('Mayor cambio de ventaja: tras ' + movs[mayor.i].san + ' (' + (mayor.d > 0 ? 'a favor de blancas, +' : 'a favor de negras, −') + Math.abs(mayor.d) + ').');
+  }
+  lineas.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  caja.appendChild(ul);
+  const nota = document.createElement('p');
+  nota.className = 'aviso';
+  nota.textContent = 'La ventaja se calcula con el material y la posición del motor local, sin búsqueda profunda: es una lectura orientativa, no un análisis de maestro.';
+  caja.appendChild(nota);
+}
 function ajTurnoCasa(){
   const modo = (document.getElementById('aj-modo') || {}).value || 'local';
   if(modo === 'groq'){ ajMueveGroq(); return; }
-  setTimeout(() => { const bm = ajJugadaNivel(aj.pos, ajNivelSel()); if(bm){ aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, bm); ajRefrescar(); } }, 350);
+  setTimeout(() => { const bm = ajJugadaNivel(aj.pos, ajNivelSel()); if(bm) ajAplicarJugada(bm); }, 350);
 }
 async function ajMueveGroq(){
   const nivel = ajNivelSel();
@@ -1321,7 +1445,7 @@ async function ajMueveGroq(){
   if(!ms.length){ ajRefrescar(); return; }
   if(Math.random() < cfg.azar){
     const m = ms[(Math.random() * ms.length) | 0];
-    aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, m); ajRefrescar();
+    ajAplicarJugada(m);
     ajEst.textContent += ` (Jugada al nivel ${nivel} · ${cfg.nombre}.)`;
     return;
   }
@@ -1340,10 +1464,10 @@ async function ajMueveGroq(){
     let m = null;
     if(hallado){ const partes = hallado[0].split('-'); m = ms.find(x => ajNombre(x.de) === partes[0] && ajNombre(x.a) === partes[1] && (!x.promo || x.promo.toUpperCase() === 'Q')) || ms.find(x => ajNombre(x.de) === partes[0] && ajNombre(x.a) === partes[1]); }
     if(!m) throw new Error('sin jugada válida');
-    aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, m); ajRefrescar();
+    ajAplicarJugada(m);
   }catch(err){
     const bm = ajJugadaNivel(aj.pos, nivel);
-    if(bm){ aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, bm); ajRefrescar(); ajEst.textContent += ' (Groq no dio una jugada válida; movió el motor local.)'; }
+    if(bm){ ajAplicarJugada(bm); ajEst.textContent += ' (Groq no dio una jugada válida; movió el motor local.)'; }
     else ajRefrescar();
   }
 }
@@ -1352,7 +1476,7 @@ async function ajMueveGroq(){
 const ajTab = document.getElementById('aj-tablero');
 const ajEst = document.getElementById('aj-estado');
 const ajLecTxt = document.getElementById('aj-leccion-texto');
-let aj = { pos: ajParseFEN(AJ_START), jugador: 'w', sel: null, legales: [], pila: [], leccion: -1, fin: false };
+let aj = { pos: ajParseFEN(AJ_START), inicio: ajParseFEN(AJ_START), jugador: 'w', sel: null, legales: [], pila: [], leccion: -1, fin: false, movs: [], vista: -1 };
 const ajNivelEl = document.getElementById('aj-nivel');
 if(ajNivelEl){
   ajNivelEl.value = String(leer('c32_aj_nivel', 5));
@@ -1360,12 +1484,13 @@ if(ajNivelEl){
 }
 function ajPintar(){
   ajTab.innerHTML = '';
-  const destinos = new Set(aj.legales.filter(m => m.de === aj.sel).map(m => m.a));
+  const vis = ajPosVisible();
+  const destinos = aj.vista >= 0 ? new Set() : new Set(aj.legales.filter(m => m.de === aj.sel).map(m => m.a));
   for(let i = 0; i < 64; i++){
     const cas = document.createElement('button');
     const f = i % 8, r = (i / 8) | 0;
     cas.className = 'aj-cas ' + (((f + r) % 2 === 0) ? 'aj-clara' : 'aj-oscura') + (aj.sel === i ? ' aj-sel' : '') + (destinos.has(i) ? ' aj-dest' : '');
-    const p = aj.pos.b[i];
+    const p = vis.b[i];
     if(p){ const s = document.createElement('span'); s.className = ajEsBlanca(p) ? 'aj-blanca' : 'aj-negra'; s.textContent = AJG[p]; cas.appendChild(s); }
     cas.addEventListener('click', () => ajClick(i));
     ajTab.appendChild(cas);
@@ -1381,17 +1506,31 @@ function ajEstado(){
   if(color !== aj.jugador) return 'La casa está pensando…';
   return (enJaque ? 'Jaque. ' : '') + 'Tu turno: ' + (aj.jugador === 'w' ? 'blancas.' : 'negras.');
 }
-function ajRefrescar(){ aj.legales = aj.pos.t === aj.jugador || aj.leccion >= 0 ? ajLegales(aj.pos, aj.pos.t) : []; ajPintar(); ajEst.textContent = ajEstado(); }
+function ajRefrescar(){
+  if(aj.vista >= 0){
+    aj.legales = [];
+    ajPintar();
+    ajPintarHistorial();
+    ajEst.textContent = aj.vista === 0
+      ? 'Revisando: posición inicial (jugada 0 de ' + aj.movs.length + ').'
+      : 'Revisando: tras ' + aj.movs[aj.vista - 1].san + ' (jugada ' + aj.vista + ' de ' + aj.movs.length + ').';
+    return;
+  }
+  aj.legales = aj.pos.t === aj.jugador || aj.leccion >= 0 ? ajLegales(aj.pos, aj.pos.t) : [];
+  ajPintar();
+  ajEst.textContent = ajEstado();
+  ajPintarHistorial();
+  if(aj.fin) ajMostrarAnalisis();
+}
 function ajMover(m){
-  aj.pila.push(aj.pos);
   if(m.promo && ajColor(m.promo) !== aj.pos.t) m = Object.assign({}, m, { promo: aj.pos.t === 'w' ? 'Q' : 'q' });
   if(!m.promo && aj.pos.b[m.de] && aj.pos.b[m.de].toUpperCase() === 'P' && ((m.a / 8) | 0) === (aj.pos.t === 'w' ? 0 : 7)) m = Object.assign({}, m, { promo: aj.pos.t === 'w' ? 'Q' : 'q' });
-  aj.pos = ajAplicar(aj.pos, m); aj.sel = null;
+  ajAplicarJugada(m); aj.sel = null;
   ajRefrescar();
   if(aj.leccion < 0 && !aj.fin && aj.pos.t !== aj.jugador) ajTurnoCasa();
 }
 function ajClick(i){
-  if(aj.fin) return;
+  if(aj.fin || aj.vista >= 0) return;
   if(aj.leccion < 0 && aj.pos.t !== aj.jugador) return;
   if(aj.sel !== null){
     const m = aj.legales.find(x => x.de === aj.sel && x.a === i && (!x.promo || x.promo.toUpperCase() === 'Q'));
@@ -1411,7 +1550,8 @@ function ajClick(i){
   ajPintar();
 }
 function ajNueva(jugador){
-  aj = { pos: ajParseFEN(AJ_START), jugador, sel: null, legales: [], pila: [], leccion: -1, fin: false };
+  aj = { pos: ajParseFEN(AJ_START), inicio: ajParseFEN(AJ_START), jugador, sel: null, legales: [], pila: [], leccion: -1, fin: false, movs: [], vista: -1 };
+  document.getElementById('aj-analisis').innerHTML = '';
   ajLecTxt.textContent = 'Partida libre contra la casa.';
   ajRefrescar();
   if(jugador === 'b') ajTurnoCasa();
@@ -1420,13 +1560,20 @@ document.getElementById('aj-nueva').addEventListener('click', () => ajNueva('w')
 document.getElementById('aj-negras').addEventListener('click', () => ajNueva('b'));
 document.getElementById('aj-deshacer').addEventListener('click', () => {
   if(aj.leccion >= 0){ ajCargarLeccion(aj.leccion); return; }
-  let pasos = aj.pos.t === aj.jugador ? 2 : 1;
-  while(pasos-- > 0 && aj.pila.length) aj.pos = aj.pila.pop();
+  aj.vista = -1;
+  let pasos = aj.pos.t === aj.jugador ? 2 : 1, quitados = 0;
+  while(pasos-- > 0 && aj.pila.length){ aj.pos = aj.pila.pop(); quitados++; }
+  if(quitados) aj.movs.splice(aj.movs.length - quitados, quitados);
+  document.getElementById('aj-analisis').innerHTML = '';
   aj.sel = null; ajRefrescar();
 });
+document.getElementById('aj-ant').addEventListener('click', () => ajIrA(aj.vista < 0 ? aj.movs.length - 1 : aj.vista - 1));
+document.getElementById('aj-sig').addEventListener('click', () => ajIrA(aj.vista < 0 ? aj.movs.length : aj.vista + 1));
+document.getElementById('aj-vivo').addEventListener('click', () => { aj.vista = -1; aj.sel = null; ajRefrescar(); });
 function ajCargarLeccion(idx){
   const L = AJ_LECCIONES[idx];
-  aj = { pos: ajParseFEN(L.fen), jugador: ajParseFEN(L.fen).t, sel: null, legales: [], pila: [], leccion: idx, fin: false };
+  aj = { pos: ajParseFEN(L.fen), inicio: ajParseFEN(L.fen), jugador: ajParseFEN(L.fen).t, sel: null, legales: [], pila: [], leccion: idx, fin: false, movs: [], vista: -1 };
+  document.getElementById('aj-analisis').innerHTML = '';
   ajLecTxt.textContent = L.texto;
   ajRefrescar();
 }
@@ -1455,6 +1602,16 @@ if(new URLSearchParams(location.search).get('test') === '1'){
     out.push('IA mueve desde el inicio: ' + (bm ? ajNombre(bm.de) + '-' + ajNombre(bm.a) : 'null'));
     const mate = ajMejor(ajParseFEN(AJ_LECCIONES[0].fen), 2);
     out.push('IA encuentra el mate de la lección 1: ' + (mate ? ajNombre(mate.de) + '-' + ajNombre(mate.a) : 'null') + ' (esperado e1-e8)');
+    const p0 = ajParseFEN(AJ_START);
+    const mE4 = ajLegales(p0, 'w').find(m => ajNombre(m.de) === 'e2' && ajNombre(m.a) === 'e4');
+    out.push('SAN e2-e4: ' + (mE4 ? ajSAN(p0, mE4) : 'null') + ' (esperado e4)');
+    const pMate = ajParseFEN(AJ_LECCIONES[0].fen);
+    const mMate = ajLegales(pMate, 'w').find(m => ajNombre(m.de) === 'e1' && ajNombre(m.a) === 'e8');
+    out.push('SAN mate lección 1: ' + (mMate ? ajSAN(pMate, mMate) : 'null') + ' (esperado Re8#)');
+    const pCap = ajParseFEN('rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2');
+    const mCap = ajLegales(pCap, 'w').find(m => ajNombre(m.de) === 'e4' && ajNombre(m.a) === 'd5');
+    out.push('SAN captura de peón: ' + (mCap ? ajSAN(pCap, mCap) : 'null') + ' (esperado exd5)');
+    out.push('eval tras e4: ' + (mE4 ? ajEval(ajAplicar(p0, mE4)) : 'null'));
   }catch(err){ out.push('ERROR: ' + err.message); }
   const caja = document.getElementById('aj-test');
   caja.style.display = 'block'; caja.textContent = out.join('\n');
