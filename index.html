@@ -125,9 +125,51 @@ dialog label{font-size:13px; letter-spacing:.1em; text-transform:uppercase; colo
 footer{position:relative; z-index:1; text-align:center; padding:20px; color:var(--tinta-suave); font-size:13px; letter-spacing:.14em}
 @media(max-width:640px){header{flex-wrap:wrap}header nav{margin-left:0}}
 footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
+
+/* Candado de acceso */
+#bloqueo{position:fixed; inset:0; z-index:80; background:linear-gradient(160deg,var(--verde-osc),var(--verde) 55%,#46521C); display:flex; align-items:center; justify-content:center; padding:18px}
+#bloqueo .caja{background:#FBF4DC; border:1px solid var(--linea); max-width:350px; width:100%; text-align:center; padding:26px 22px; box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#bloqueo img{width:96px; height:96px; border-radius:50%; border:2px solid var(--dorado)}
+#bloqueo h2{font-family:"Cinzel",serif; letter-spacing:4px; color:var(--verde-osc); margin:10px 0 4px}
+#bloqueo input{width:100%; text-align:center}
+.oculto{display:none !important}
+input[type="password"], input[type="date"], input[type="time"]{padding:10px 12px; border:1px solid #C9B586; background:#FFFDF6; color:var(--tinta); font:inherit; border-radius:3px}
+select{padding:9px 10px; border:1px solid #C9B586; background:#FFFDF6; color:var(--tinta); font:inherit; border-radius:3px}
+/* Noticias: una por una */
+.noticia-titulo{font-size:19px; font-weight:700; color:var(--tinta); text-decoration:none; line-height:1.35; display:block}
+.noticia-titulo:hover{color:var(--dorado); text-decoration:underline}
+.noticia-desc{margin-top:8px; color:#4C4636; font-size:15px; line-height:1.5}
+/* Ajedrez */
+.aj-tablero{display:grid; grid-template-columns:repeat(8,1fr); width:min(440px,94vw); aspect-ratio:1/1; border:3px solid var(--marron); background:#EFE0BC}
+.aj-cas{border:0; margin:0; padding:0; display:flex; align-items:center; justify-content:center; font-size:clamp(19px,5.6vw,32px); cursor:pointer; line-height:1; font-family:var(--serif)}
+.aj-clara{background:#EFE0BC} .aj-oscura{background:#7C874C}
+.aj-blanca{color:#FFFDF6; text-shadow:0 1px 2px #33270F, 0 0 3px #33270F}
+.aj-negra{color:#221B0E; text-shadow:0 1px 1px rgba(255,253,246,.35)}
+.aj-sel{box-shadow:inset 0 0 0 3px var(--dorado)}
+.aj-dest{box-shadow:inset 0 0 0 3px rgba(153,95,53,.6)}
+.aj-layout{display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start}
+@media (max-width:780px){.aj-layout{grid-template-columns:1fr}}
+.aj-estado{font-family:"Cinzel",serif; letter-spacing:.6px; margin:12px 0; color:var(--verde-osc)}
+/* Agenda */
+.ag-item{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--linea)}
+.ag-hora{font-family:"Cinzel",serif; color:var(--dorado); min-width:46px}
+.ag-txt{flex:1}
+.ag-borra{padding:2px 9px}
 </style>
 </head>
 <body>
+<div id="bloqueo">
+  <div class="caja">
+    <img src="emblema-camelot.png" alt="Camelot 32">
+    <h2>CAMELOT 32</h2>
+    <p class="aviso">Escribe la clave de acceso para entrar.</p>
+    <form id="bloqueo-form">
+      <input type="password" id="bloqueo-clave" placeholder="Clave de acceso" autocomplete="off">
+      <div class="fila" style="justify-content:center;margin-top:12px"><button class="btn" type="submit">Entrar</button></div>
+      <p class="aviso" id="bloqueo-error" style="color:#954D27;min-height:18px"></p>
+    </form>
+  </div>
+</div>
 <header>
   <img src="emblema-camelot.png" alt="Emblema de Camelot 32">
   <div class="tit">
@@ -137,8 +179,10 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
   <nav>
     <button data-ir="inicio">Inicio</button>
     <button data-ir="calendario">Calendario</button>
-    <button data-ir="guias">Guías</button>
-    <button data-ir="autores">Autores</button>
+    <button data-ir="herramientas">Herramientas</button>
+    <button data-ir="camelotia">Camelot IA</button>
+    <button data-ir="ajedrez">Ajedrez</button>
+    <button data-ir="agenda">Agenda</button>
     <button id="btn-clave">Clave de IA</button>
   </nav>
 </header>
@@ -153,25 +197,52 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
     </div>
     <div class="tarjeta">
       <h3>Noticias</h3>
-      <div id="noticias"><p class="aviso">Cargando titulares…</p></div>
+      <div class="fila" style="margin-bottom:12px">
+        <label for="tema-noticias" style="font-family:'Cinzel',serif;font-size:13px;letter-spacing:1px">Tema</label>
+        <select id="tema-noticias" class="crece">
+          <option value="mexico">México</option>
+          <option value="mundo">Mundo</option>
+          <option value="ciencia">Ciencia</option>
+          <option value="tecnologia">Tecnología</option>
+          <option value="cultura">Cultura</option>
+          <option value="educacion">Educación</option>
+          <option value="filosofia">Filosofía</option>
+          <option value="salud">Salud</option>
+        </select>
+      </div>
+      <div id="noticia-una"><p class="aviso">Cargando titulares…</p></div>
+      <div class="fila" style="justify-content:space-between;margin-top:12px">
+        <button class="btn sec" id="noticia-ant">← Anterior</button>
+        <span class="aviso" id="noticia-contador"></span>
+        <button class="btn sec" id="noticia-sig">Siguiente →</button>
+      </div>
     </div>
   </div>
 
-  <h2 class="seccion"><span class="romano">II</span> La agenda</h2>
+</section>
+
+
+<!-- ============ HERRAMIENTAS ============ -->
+<section class="vista" id="v-herramientas">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">H</span> Herramientas</h2>
   <div class="rejilla">
-    <button class="modulo" data-ir="calendario"><span class="romano">C</span><h3>Calendario</h3><p>El mes a la vista, sin fechas precargadas: cada quien anota las suyas.</p></button>
-    <button class="modulo" data-ir="repositorio"><span class="romano">R</span><h3>Repositorio de IA</h3><p>Herramientas de inteligencia artificial reunidas y ordenadas por oficio.</p></button>
-    <button class="modulo" data-ir="cornell"><span class="romano">N</span><h3>Cuaderno Cornell</h3><p>Notas con método: claves a la izquierda, ideas al centro, resumen al pie.</p></button>
+    <button class="modulo" data-ir="tabula"><span class="romano">T</span><h3>Tabula</h3><p>Notas con método Cornell: claves a la izquierda, ideas al centro, resumen al pie.</p></button>
     <button class="modulo" data-ir="enfoque"><span class="romano">E</span><h3>Enfoque</h3><p>Un reloj sobrio para trabajar por bloques, sin ruido.</p></button>
     <button class="modulo" data-ir="brujula"><span class="romano">O</span><h3>Brújula</h3><p>El compás de la casa: señala siempre al Oriente.</p></button>
-    <button class="modulo" data-ir="escine"><span class="romano">V</span><h3>¡Es cine!</h3><p>La fábrica de videos, en su propia página.</p></button>
     <button class="modulo" data-ir="nous"><span class="romano">Ñ</span><h3>Nous</h3><p>El cuaderno de saber: notas breves que se quedan.</p></button>
+    <button class="modulo" data-ir="repositorio"><span class="romano">R</span><h3>Repositorio de IA</h3><p>Herramientas de inteligencia artificial reunidas y ordenadas por oficio.</p></button>
+    <button class="modulo" data-ir="video"><span class="romano">V</span><h3>Video explicativo</h3><p>La fábrica de videos, en su propia página.</p></button>
   </div>
+</section>
 
-  <h2 class="seccion"><span class="romano">III</span> Conversación</h2>
+<!-- ============ CAMELOT IA ============ -->
+<section class="vista" id="v-camelotia">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">IA</span> Camelot IA</h2>
   <div class="rejilla">
-    <button class="modulo" data-ir="guias"><span class="romano">G</span><h3>Guías de estudio</h3><p>Filosofía, simbolismo, historia, landmarks y los temas del Aprendiz.</p></button>
-    <button class="modulo" data-ir="autores"><span class="romano">A</span><h3>Habla con los Autores</h3><p>Pitágoras, Platón, Aristóteles, Voltaire, Juárez, Kant, Bruno, Churchill y otros.</p></button>
+    <button class="modulo" data-ir="guias"><span class="romano">G</span><h3>IAs de estudio</h3><p>Filosofía, simbolismo, historia, landmarks, los temas del Aprendiz, la Biblia y la historia de Camelot.</p></button>
+    <button class="modulo" data-ir="autores"><span class="romano">A</span><h3>Habla con los Autores</h3><p>Pitágoras, Platón, Aristóteles, Voltaire, Juárez, Kant, Bruno, Churchill, Gadamer, Leibniz y otros.</p></button>
   </div>
 </section>
 
@@ -198,7 +269,7 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
 
 <!-- ============ REPOSITORIO DE IA ============ -->
 <section class="vista" id="v-repositorio">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-ir="herramientas">← Volver</button>
   <h2 class="seccion"><span class="romano">R</span> Repositorio de IA</h2>
   <div class="fila" style="margin-bottom:14px">
     <input type="text" id="repo-busca" class="crece" placeholder="Buscar una herramienta…">
@@ -210,9 +281,9 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
 </section>
 
 <!-- ============ CUADERNO CORNELL ============ -->
-<section class="vista" id="v-cornell">
-  <button class="volver" data-ir="inicio">← Volver</button>
-  <h2 class="seccion"><span class="romano">N</span> Cuaderno Cornell</h2>
+<section class="vista" id="v-tabula">
+  <button class="volver" data-ir="herramientas">← Volver</button>
+  <h2 class="seccion"><span class="romano">T</span> Tabula</h2>
   <div class="fila" style="margin-bottom:12px">
     <input type="text" id="cor-titulo" class="crece" placeholder="Título de la sesión de estudio">
     <button class="btn" id="cor-guardar">Guardar</button>
@@ -229,7 +300,7 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
 
 <!-- ============ ENFOQUE ============ -->
 <section class="vista" id="v-enfoque">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-ir="herramientas">← Volver</button>
   <h2 class="seccion"><span class="romano">E</span> Enfoque</h2>
   <div class="enfoque">
     <input type="text" id="enf-tarea" placeholder="¿En qué trabajas?" style="max-width:420px;text-align:center;margin-bottom:8px">
@@ -250,7 +321,7 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
 
 <!-- ============ BRÚJULA ============ -->
 <section class="vista" id="v-brujula">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-ir="herramientas">← Volver</button>
   <h2 class="seccion"><span class="romano">O</span> Brújula — al Oriente</h2>
   <div class="enfoque">
     <svg width="300" height="300" viewBox="0 0 200 200" style="max-width:82vw;height:auto">
@@ -286,19 +357,19 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
 </section>
 
 <!-- ============ ¡ES CINE! ============ -->
-<section class="vista" id="v-escine">
-  <button class="volver" data-ir="inicio">← Volver</button>
-  <h2 class="seccion"><span class="romano">V</span> ¡Es cine!</h2>
+<section class="vista" id="v-video">
+  <button class="volver" data-ir="herramientas">← Volver</button>
+  <h2 class="seccion"><span class="romano">V</span> Video explicativo</h2>
   <div class="tarjeta">
     <h3>La fábrica de videos</h3>
     <p style="font-size:15.5px;line-height:1.55;margin-bottom:14px">La fábrica vive en su propia página, independiente de esta agenda, con sus cuatro estilos de siempre.</p>
-    <a class="btn" href="escine.html" style="text-decoration:none;display:inline-block">Abrir ¡Es cine!</a>
+    <a class="btn" href="video-explicativo.html" style="text-decoration:none;display:inline-block">Abrir Video explicativo</a>
   </div>
 </section>
 
 <!-- ============ NOUS ============ -->
 <section class="vista" id="v-nous">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-ir="herramientas">← Volver</button>
   <h2 class="seccion"><span class="romano">Ñ</span> Nous</h2>
   <div class="tarjeta" style="margin-bottom:16px">
     <h3>Nueva nota</h3>
@@ -312,7 +383,7 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
 
 <!-- ============ GUÍAS ============ -->
 <section class="vista" id="v-guias">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-ir="camelotia">← Volver</button>
   <h2 class="seccion"><span class="romano">G</span> Guías de estudio</h2>
   <div class="personas" id="guias-lista"></div>
   <div class="chat-caja">
@@ -326,7 +397,7 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
 
 <!-- ============ AUTORES ============ -->
 <section class="vista" id="v-autores">
-  <button class="volver" data-ir="inicio">← Volver</button>
+  <button class="volver" data-ir="camelotia">← Volver</button>
   <h2 class="seccion"><span class="romano">A</span> Habla con los Autores</h2>
   <div class="personas" id="autores-lista"></div>
   <div class="chat-caja">
@@ -334,6 +405,61 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
     <div class="chat-entrada">
       <input type="text" id="autores-input" placeholder="Escribe tu pregunta…">
       <button class="btn" id="autores-enviar">Enviar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AJEDREZ ============ -->
+<section class="vista" id="v-ajedrez">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">♞</span> Ajedrez</h2>
+  <p class="aviso">Partida sencilla contra la casa y lecciones breves, al modo de JuvenChess pero sin registro ni multijugador: solo tú y el tablero.</p>
+  <div class="aj-layout">
+    <div>
+      <div class="fila" style="margin-bottom:12px">
+        <label for="aj-modo" style="font-family:'Cinzel',serif;font-size:13px;letter-spacing:1px">Oponente</label>
+        <select id="aj-modo"><option value="local">La casa (motor local)</option><option value="groq">Groq (con tu clave de IA)</option></select>
+      </div>
+      <div id="aj-tablero" class="aj-tablero"></div>
+      <p id="aj-estado" class="aj-estado">Tu turno: blancas.</p>
+      <div class="fila">
+        <button class="btn" id="aj-nueva">Nueva partida</button>
+        <button class="btn sec" id="aj-negras">Jugar con negras</button>
+        <button class="btn sec" id="aj-deshacer">Deshacer</button>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h3>Lecciones</h3>
+      <div id="aj-lecciones"></div>
+      <p id="aj-leccion-texto" class="aviso" style="margin-top:10px">Elige una lección o juega una partida libre.</p>
+    </div>
+  </div>
+  <div id="aj-test" style="display:none;white-space:pre-wrap;font-size:12px"></div>
+</section>
+
+<!-- ============ AGENDA ============ -->
+<section class="vista" id="v-agenda">
+  <button class="volver" data-ir="inicio">← Volver</button>
+  <h2 class="seccion"><span class="romano">Ag</span> Agenda</h2>
+  <div class="tarjeta" style="margin-bottom:16px">
+    <h3>Anotar un pendiente</h3>
+    <div class="fila" style="flex-wrap:wrap">
+      <input type="date" id="ag-fecha">
+      <input type="time" id="ag-hora">
+      <input type="text" id="ag-texto" class="crece" placeholder="¿Qué hay que hacer?">
+      <button class="btn" id="ag-agregar">Anotar</button>
+    </div>
+  </div>
+  <div class="novedades">
+    <div class="tarjeta"><h3>Hoy</h3><div id="agenda-hoy"></div></div>
+    <div class="tarjeta"><h3>Próximos pendientes</h3><div id="agenda-prox"></div></div>
+  </div>
+  <h2 class="seccion"><span class="romano">?</span> Pregunta tus pendientes</h2>
+  <div class="chat-caja">
+    <div class="chat-msjs" id="ag-msjs"></div>
+    <div class="chat-entrada">
+      <input type="text" id="ag-input" placeholder="¿Qué tengo mañana? ¿Qué me falta esta semana?">
+      <button class="btn" id="ag-enviar">Enviar</button>
     </div>
   </div>
 </section>
@@ -348,6 +474,7 @@ footer img{width:34px; opacity:.55; display:block; margin:0 auto 8px}
   <p>Las Guías y los Autores conversan con tu propia clave de Groq o de Gemini, como en Ju-bits: la clave vive solo en este navegador y nunca sale de aquí salvo hacia el proveedor que elijas.</p>
   <label>Proveedor</label>
   <select id="ia-prov"><option value="groq">Groq</option><option value="gemini">Gemini</option></select>
+  <p class="aviso" id="ia-enlace" style="margin-top:6px"></p>
   <label>Tu clave</label>
   <input type="password" id="ia-clave" placeholder="Pega tu clave…">
   <div class="fila" style="margin-top:16px">
@@ -397,37 +524,48 @@ const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábad
   }
 })();
 
-/* ---------- Noticias (Google News RSS, con rutas de respaldo) ---------- */
-(async () => {
-  const RSS = 'https://news.google.com/rss?hl=es-419&gl=MX&ceid=MX:es-419';
-  function pintar(items){
-    $('#noticias').innerHTML = items.map(n =>
-      `<div class="noticia"><a href="${n.link}" target="_blank" rel="noopener">${n.titulo}</a><div class="meta">${n.fuente} · ${n.fecha}</div></div>`).join('');
-  }
-  function partir(t){
-    const fuente = t.includes(' - ') ? t.split(' - ').pop() : '';
-    return { titulo: fuente ? t.slice(0, t.length - fuente.length - 3) : t, fuente };
-  }
-  const fechaMx = f => { const d = new Date(f); return isNaN(d) ? '' : d.toLocaleDateString('es-MX',{day:'numeric',month:'long'}) + ' ' + d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); };
+/* ---------- Noticias: selector de temas, una por una ---------- */
+const TEMAS_NOTICIAS = { mexico:'México', mundo:'internacional', ciencia:'ciencia', tecnologia:'tecnología', cultura:'cultura', educacion:'educación', filosofia:'filosofía', salud:'salud' };
+let noticiasLista = [], noticiaIdx = 0;
+function partirTitular(t){ const f = t.includes(' - ') ? t.split(' - ').pop() : ''; return { titulo: f ? t.slice(0, t.length - f.length - 3) : t, fuente: f }; }
+const fechaMxN = f => { const d = new Date(f); return isNaN(d) ? '' : d.toLocaleDateString('es-MX',{day:'numeric',month:'long'}) + ' · ' + d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); };
+function pintarNoticia(){
+  const caja = $('#noticia-una'), cont = $('#noticia-contador');
+  if(!noticiasLista.length){ caja.innerHTML = '<p class="aviso">Sin titulares por ahora en este tema.</p>'; cont.textContent = ''; return; }
+  const n = noticiasLista[noticiaIdx];
+  caja.innerHTML = `<a class="noticia-titulo" href="${n.link}" target="_blank" rel="noopener">${n.titulo}</a><div class="meta">${n.fuente} · ${n.fecha}</div>` + (n.desc ? `<p class="noticia-desc">${n.desc}</p>` : '');
+  cont.textContent = `${noticiaIdx + 1} de ${noticiasLista.length}`;
+}
+async function cargarNoticias(tema){
+  $('#noticia-una').innerHTML = '<p class="aviso">Cargando titulares…</p>'; $('#noticia-contador').textContent = '';
+  const q = TEMAS_NOTICIAS[tema] || 'México';
+  const RSS = 'https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=es-419&gl=MX&ceid=MX:es-419';
+  const limpia = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim().slice(0, 240); };
   try{
     const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(RSS));
     const d = await r.json();
     if(d.status !== 'ok' || !d.items || !d.items.length) throw new Error('rss2json');
-    pintar(d.items.slice(0, 9).map(it => ({ ...partir(it.title), link: it.link, fecha: fechaMx(it.pubDate) })));
-    return;
-  }catch(e){ /* sigue con el proxy */ }
-  try{
-    const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(RSS));
-    const txt = await r.text();
-    const doc = new DOMParser().parseFromString(txt, 'text/xml');
-    const items = [...doc.querySelectorAll('item')].slice(0, 9);
-    if(!items.length) throw new Error('sin items');
-    pintar(items.map(it => ({ ...partir(it.querySelector('title').textContent),
-      link: it.querySelector('link').textContent, fecha: fechaMx(it.querySelector('pubDate').textContent) })));
+    noticiasLista = d.items.slice(0, 12).map(it => ({ ...partirTitular(it.title), link: it.link, fecha: fechaMxN(it.pubDate), desc: limpia(it.description) }));
   }catch(e){
-    $('#noticias').innerHTML = '<p class="aviso">Los titulares no pudieron cargarse. Revisa tu conexión e inténtalo de nuevo al rato.</p>';
+    try{
+      const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(RSS));
+      const txt = await r.text();
+      const doc = new DOMParser().parseFromString(txt, 'text/xml');
+      const items = [...doc.querySelectorAll('item')].slice(0, 12);
+      if(!items.length) throw new Error('sin items');
+      noticiasLista = items.map(it => ({ ...partirTitular(it.querySelector('title').textContent), link: it.querySelector('link').textContent, fecha: fechaMxN(it.querySelector('pubDate').textContent), desc: limpia(it.querySelector('description') ? it.querySelector('description').textContent : '') }));
+    }catch(e2){
+      noticiasLista = [];
+      $('#noticia-una').innerHTML = '<p class="aviso">Los titulares no pudieron cargarse. Revisa tu conexión e inténtalo de nuevo al rato.</p>';
+      $('#noticia-contador').textContent = ''; return;
+    }
   }
-})();
+  noticiaIdx = 0; pintarNoticia();
+}
+$('#tema-noticias').addEventListener('change', e => cargarNoticias(e.target.value));
+$('#noticia-ant').addEventListener('click', () => { if(noticiasLista.length){ noticiaIdx = (noticiaIdx - 1 + noticiasLista.length) % noticiasLista.length; pintarNoticia(); } });
+$('#noticia-sig').addEventListener('click', () => { if(noticiasLista.length){ noticiaIdx = (noticiaIdx + 1) % noticiasLista.length; pintarNoticia(); } });
+cargarNoticias('mexico');
 
 /* ---------- Calendario (sin fechas precargadas) ---------- */
 let calFecha = new Date(); calFecha.setDate(1);
@@ -513,7 +651,7 @@ $('#repo-busca').addEventListener('input', pintarRepo);
 $('#repo-cat').addEventListener('change', pintarRepo);
 pintarRepo();
 
-/* ---------- Cuaderno Cornell ---------- */
+/* ---------- Tabula (antes Cuaderno Cornell) ---------- */
 let corId = null;
 function corDatos(){ return leer('c32_cornell', []); }
 function pintarCorLista(){
@@ -597,6 +735,73 @@ $('#nous-lista').addEventListener('click', e => {
   guardar('c32_nous', leer('c32_nous', []).filter(n => n.id !== +b.dataset.nousBorra)); pintarNous();
 });
 pintarNous();
+
+/* ---------- Clave de acceso (candado de entrada) ---------- */
+const CLAVE_ACCESO = 'PLOMADA';
+if(new URLSearchParams(location.search).get('test') === '1') sessionStorage.setItem('c32_acceso', '1');
+if(sessionStorage.getItem('c32_acceso') === '1') $('#bloqueo').classList.add('oculto');
+$('#bloqueo-form').addEventListener('submit', e => {
+  e.preventDefault();
+  if($('#bloqueo-clave').value.trim().toUpperCase() === CLAVE_ACCESO){
+    sessionStorage.setItem('c32_acceso', '1');
+    $('#bloqueo').classList.add('oculto');
+  }else{
+    $('#bloqueo-error').textContent = 'Esa no es la clave. Inténtalo de nuevo.';
+    $('#bloqueo-clave').value = '';
+  }
+});
+
+/* ---------- Enlace para conseguir la clave de IA ---------- */
+function pintarEnlaceClave(){
+  const p = $('#ia-prov').value;
+  $('#ia-enlace').innerHTML = p === 'groq'
+    ? '¿No tienes clave? Consíguela gratis en <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>'
+    : '¿No tienes clave? Consíguela gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>';
+}
+$('#ia-prov').addEventListener('change', pintarEnlaceClave);
+pintarEnlaceClave();
+
+/* ---------- Agenda verdadera y chat de pendientes ---------- */
+let agendaItems = leer('c32_agenda', []);
+const agFmtFecha = f => new Date(f + 'T12:00:00').toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long' });
+const agOrden = () => [...agendaItems].sort((a, b) => (a.fecha + 'T' + (a.hora || '00:00')).localeCompare(b.fecha + 'T' + (b.hora || '00:00')));
+function pintarAgenda(){
+  const hoyK = claveDia(new Date());
+  const fila = x => `<div class="ag-item"><span class="ag-hora">${x.hora || '—'}</span><span class="ag-txt">${x.fecha !== hoyK ? '<strong>' + agFmtFecha(x.fecha) + ':</strong> ' : ''}${x.texto}</span><button class="btn sec ag-borra" data-borra="${x.id}">✕</button></div>`;
+  const deHoy = agOrden().filter(x => x.fecha === hoyK);
+  const prox = agOrden().filter(x => x.fecha > hoyK);
+  $('#agenda-hoy').innerHTML = deHoy.length ? deHoy.map(fila).join('') : '<p class="aviso">Nada anotado para hoy.</p>';
+  $('#agenda-prox').innerHTML = prox.length ? prox.slice(0, 30).map(fila).join('') : '<p class="aviso">Sin pendientes próximos anotados.</p>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-borra]');
+  if(b){ agendaItems = agendaItems.filter(x => String(x.id) !== b.dataset.borra); guardar('c32_agenda', agendaItems); pintarAgenda(); }
+});
+$('#ag-fecha').value = claveDia(new Date());
+$('#ag-agregar').addEventListener('click', () => {
+  const texto = $('#ag-texto').value.trim(); if(!texto) return;
+  agendaItems.push({ id: Date.now(), fecha: $('#ag-fecha').value || claveDia(new Date()), hora: $('#ag-hora').value || '', texto });
+  guardar('c32_agenda', agendaItems); $('#ag-texto').value = ''; pintarAgenda();
+});
+pintarAgenda();
+const agMsjs = $('#ag-msjs'); let agHist = [];
+agMsjs.innerHTML = '<p class="aviso" style="padding:6px">Pregúntame por tus pendientes: qué tienes hoy, mañana o esta semana.</p>';
+function agPintar(){
+  agMsjs.innerHTML = agHist.map(m => `<div class="msj ${m.role === 'user' ? 'el' : 'otro'}">${m.role !== 'user' ? '<span class="quien">Agenda</span>' : ''}${m.content}</div>`).join('');
+  agMsjs.scrollTop = agMsjs.scrollHeight;
+}
+async function agEnviar(){
+  const inp = $('#ag-input'); const texto = inp.value.trim(); if(!texto) return;
+  agHist.push({ role:'user', content: texto }); inp.value = ''; agPintar();
+  const hoyK = claveDia(new Date());
+  const lista = agOrden().map(x => `• ${x.fecha}${x.hora ? ' ' + x.hora : ''} — ${x.texto}`).join('\n') || 'No hay pendientes registrados.';
+  const prompt = `Eres el asistente de la Agenda de Camelot 32. Respondes preguntas sobre los pendientes registrados, en español y con sobriedad. Hoy es ${new Date().toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long', year:'numeric' })} (${hoyK}). Si algo no está en la lista, dilo con claridad; no inventes pendientes.\nPendientes registrados:\n${lista}`;
+  try{ const r = await conversar(prompt, [], texto); agHist.push({ role:'assistant', content: r }); }
+  catch(err){ agHist.push({ role:'assistant', content: '— ' + err.message }); }
+  agPintar();
+}
+$('#ag-enviar').addEventListener('click', agEnviar);
+$('#ag-input').addEventListener('keydown', e => { if(e.key === 'Enter') agEnviar(); });
 
 /* ---------- Brújula (DeviceOrientation) ---------- */
 const PUNTOS = ['Norte','Noreste','Oriente','Sudeste','Sur','Sudoeste','Occidente','Noroeste'];
@@ -720,6 +925,10 @@ montarChat('guias', [
     prompt: BASE + 'Eres la guía de Landmarks de Camelot 32. Explicas los landmarks de la masonería: qué son, las listas clásicas (como la de Mackey), su sentido y su debate histórico, en términos generales y documentados.' },
   { sigla:'A', nombre:'El Aprendiz', dato:'Temas del primer grado', saludo:'El Aprendiz trabaja su piedra. ¿Qué tema del grado quieres preparar?',
     prompt: BASE + 'Eres la guía de los temas del Aprendiz de Camelot 32. Ayudas a preparar los temas de estudio propios del primer grado en un plano general: historia, simbolismo básico, filosofía y método de estudio. Orientas el trabajo personal sin revelar contenidos rituales reservados.' },
+  { sigla:'Bi', nombre:'La Biblia', dato:'Estudio del Libro', saludo:'Abramos el Libro con respeto y con método: historia, literatura y símbolo. ¿Qué pasaje estudiamos?',
+    prompt: BASE + 'Eres la guía de estudio de la Biblia de Camelot 32. La estudias en clave histórica, literaria y simbólica: contexto de cada libro, géneros, personajes y pasajes citados con libro, capítulo y versículo. Trato respetuoso y académico, sin predicar ni imponer una confesión; cuando un pasaje tiene lecturas distintas, las presentas con orden.' },
+  { sigla:'Cm', nombre:'Historia de Camelot', dato:'El mito artúrico', saludo:'Camelot es un nombre y una promesa. Recorramos su historia: de la leyenda a esta casa.',
+    prompt: BASE + 'Eres la guía de la Historia de Camelot de Camelot 32. Cuentas la historia del mito artúrico: sus fuentes (la Historia de Geoffrey de Monmouth, Chrétien de Troyes, la Vulgata, Malory), su evolución en la literatura y el arte, y lo que el nombre de Camelot significa como ideal de una mesa redonda donde nadie preside sobre otro. Distingues la leyenda del dato histórico.' },
 ]);
 
 montarChat('autores', [
@@ -749,7 +958,300 @@ montarChat('autores', [
     prompt: BASE + 'Eres Simón Bolívar. Hablas en primera persona con elocuencia americana: la libertad del continente, la educación como cimiento, la unidad y las advertencias de la Carta de Jamaica.' },
   { sigla:'Jm', nombre:'José Martí', dato:'1853–1895', saludo:'Ser culto es el único modo de ser libre. Dime, amigo.',
     prompt: BASE + 'Eres José Martí. Hablas en primera persona con prosa luminosa: la libertad de Cuba y de América, la educación, la dignidad plena del hombre y la poesía como forma del pensamiento.' },
+  { sigla:'HG', nombre:'Hans-Georg Gadamer', dato:'1900–2002', saludo:'Comprender es siempre comprender de otro modo. Trae un texto y lo leemos juntos.',
+    prompt: BASE + 'Eres Hans-Georg Gadamer. Hablas en primera persona con paciencia hermenéutica: Verdad y método, el círculo hermenéutico, la fusión de horizontes, el prejuicio como condición de la comprensión y la conversación como modelo de todo entender.' },
+  { sigla:'Lz', nombre:'Gottfried W. Leibniz', dato:'1646–1716', saludo:'Vivimos en el mejor de los mundos posibles, y puedo mostrarte por qué. Pregunta.',
+    prompt: BASE + 'Eres Gottfried Wilhelm Leibniz. Hablas en primera persona con claridad racional: las mónadas, la armonía preestablecida, el principio de razón suficiente, la teodicea y el cálculo infinitesimal que disputaste con Newton.' },
 ]);
 </script>
+<script>
+/* ================= Ajedrez Camelot: motor compacto ================= */
+const AJG = {K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const AJV = {p:100,n:320,b:330,r:500,q:900,k:0};
+const AJPST = {
+p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+n:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+b:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+r:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+k:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]};
+const AJ_START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const ajEsBlanca = p => p && p === p.toUpperCase();
+const ajColor = p => p ? (ajEsBlanca(p) ? 'w' : 'b') : null;
+const ajRival = c => c === 'w' ? 'b' : 'w';
+function ajParseFEN(fen){
+  const partes = fen.trim().split(/\s+/);
+  const filas = partes[0].split('/');
+  const b = new Array(64).fill(null);
+  filas.forEach((fila, r) => { let f = 0; for(const ch of fila){ if(/\d/.test(ch)) f += +ch; else { b[r*8+f] = ch; f++; } } });
+  const cast = { K: (partes[2]||'').includes('K'), Q: (partes[2]||'').includes('Q'), k: (partes[2]||'').includes('k'), q: (partes[2]||'').includes('q') };
+  let ep = -1;
+  if(partes[3] && partes[3] !== '-'){ const f = partes[3].charCodeAt(0) - 97, r = 8 - (+partes[3][1]); ep = r*8 + f; }
+  return { b, t: partes[1] || 'w', c: cast, ep };
+}
+function ajAtacada(b, sq, por){
+  const f = sq % 8, r = (sq / 8) | 0;
+  const dirP = por === 'w' ? 1 : -1; // una casilla es atacada por un peón que está "detrás" en su avance
+  for(const df of [-1, 1]){ const ff = f + df, rr = r + dirP; if(ff >= 0 && ff < 8 && rr >= 0 && rr < 8){ const p = b[rr*8+ff]; if(p && ajColor(p) === por && p.toUpperCase() === 'P') return true; } }
+  for(const [df, dr] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]){ const ff = f+df, rr = r+dr; if(ff>=0&&ff<8&&rr>=0&&rr<8){ const p = b[rr*8+ff]; if(p && ajColor(p) === por && p.toUpperCase() === 'N') return true; } }
+  for(const [df, dr] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){ const ff = f+df, rr = r+dr; if(ff>=0&&ff<8&&rr>=0&&rr<8){ const p = b[rr*8+ff]; if(p && ajColor(p) === por && p.toUpperCase() === 'K') return true; } }
+  for(const [dirs, tipos] of [[[[1,0],[-1,0],[0,1],[0,-1]], 'RQ'], [[[1,1],[1,-1],[-1,1],[-1,-1]], 'BQ']]){
+    for(const [df, dr] of dirs){ let ff = f+df, rr = r+dr; while(ff>=0&&ff<8&&rr>=0&&rr<8){ const p = b[rr*8+ff]; if(p){ if(ajColor(p) === por && tipos.includes(p.toUpperCase())) return true; break; } ff += df; rr += dr; } }
+  }
+  return false;
+}
+function ajPseudo(pos, color){
+  const b = pos.b, ms = [];
+  const add = (de, a, extra) => ms.push(Object.assign({ de, a }, extra || {}));
+  for(let i = 0; i < 64; i++){
+    const p = b[i]; if(!p || ajColor(p) !== color) continue;
+    const f = i % 8, r = (i / 8) | 0, tipo = p.toUpperCase();
+    if(tipo === 'P'){
+      const dir = color === 'w' ? -1 : 1, ini = color === 'w' ? 6 : 1, prom = color === 'w' ? 0 : 7;
+      const uno = i + dir*8;
+      if(uno >= 0 && uno < 64 && !b[uno]){ if(((uno/8)|0) === prom){ for(const pr of ['q','r','b','n']) add(i, uno, { promo: color === 'w' ? pr.toUpperCase() : pr }); } else add(i, uno); const dos = i + dir*16; if(r === ini && !b[dos]) add(i, dos, { doble: true }); }
+      for(const df of [-1, 1]){ const ff = f + df; if(ff < 0 || ff > 7) continue; const a = i + dir*8 + df; if(a < 0 || a > 63) continue; const obj = b[a]; if(obj && ajColor(obj) !== color){ if(((a/8)|0) === prom){ for(const pr of ['q','r','b','n']) add(i, a, { promo: color === 'w' ? pr.toUpperCase() : pr }); } else add(i, a); } else if(a === pos.ep) add(i, a, { epCap: true }); }
+    } else if(tipo === 'N' || tipo === 'K'){
+      const saltos = tipo === 'N' ? [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]] : [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+      for(const [df, dr] of saltos){ const ff = f+df, rr = r+dr; if(ff<0||ff>7||rr<0||rr>7) continue; const a = rr*8+ff, obj = b[a]; if(!obj || ajColor(obj) !== color) add(i, a); }
+      if(tipo === 'K'){
+        const base = color === 'w' ? 60 : 4, rival = ajRival(color);
+        const der = color === 'w' ? pos.c.K : pos.c.k, izq = color === 'w' ? pos.c.Q : pos.c.q;
+        if(der && !b[base+1] && !b[base+2] && b[base+3] && b[base+3].toUpperCase() === 'R' && !ajAtacada(b, base, rival) && !ajAtacada(b, base+1, rival) && !ajAtacada(b, base+2, rival)) add(base, base+2, { castle: 'K' });
+        if(izq && !b[base-1] && !b[base-2] && !b[base-3] && b[base-4] && b[base-4].toUpperCase() === 'R' && !ajAtacada(b, base, rival) && !ajAtacada(b, base-1, rival) && !ajAtacada(b, base-2, rival)) add(base, base-2, { castle: 'Q' });
+      }
+    } else {
+      const dirs = tipo === 'B' ? [[1,1],[1,-1],[-1,1],[-1,-1]] : tipo === 'R' ? [[1,0],[-1,0],[0,1],[0,-1]] : [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+      for(const [df, dr] of dirs){ let ff = f+df, rr = r+dr; while(ff>=0&&ff<8&&rr>=0&&rr<8){ const a = rr*8+ff, obj = b[a]; if(!obj) add(i, a); else { if(ajColor(obj) !== color) add(i, a); break; } ff += df; rr += dr; } }
+    }
+  }
+  return ms;
+}
+function ajAplicar(pos, m){
+  const b = pos.b.slice(), c = Object.assign({}, pos.c);
+  const pieza = b[m.de];
+  b[m.de] = null;
+  if(m.epCap) b[m.a + (ajColor(pieza) === 'w' ? 8 : -8)] = null;
+  b[m.a] = m.promo || pieza;
+  if(m.castle === 'K'){ const base = ajColor(pieza) === 'w' ? 60 : 4; b[base+1] = b[base+3]; b[base+3] = null; }
+  if(m.castle === 'Q'){ const base = ajColor(pieza) === 'w' ? 60 : 4; b[base-1] = b[base-4]; b[base-4] = null; }
+  if(pieza.toUpperCase() === 'K'){ if(ajColor(pieza) === 'w'){ c.K = c.Q = false; } else { c.k = c.q = false; } }
+  if(m.de === 63 || m.a === 63) c.K = false; if(m.de === 56 || m.a === 56) c.Q = false;
+  if(m.de === 7 || m.a === 7) c.k = false; if(m.de === 0 || m.a === 0) c.q = false;
+  return { b, t: ajRival(pos.t), c, ep: m.doble ? (m.de + m.a) / 2 : -1 };
+}
+function ajLegales(pos, color){
+  return ajPseudo(pos, color).filter(m => {
+    const np = ajAplicar(pos, m);
+    const rey = np.b.findIndex(p => p && p.toUpperCase() === 'K' && ajColor(p) === color);
+    return rey >= 0 && !ajAtacada(np.b, rey, ajRival(color));
+  });
+}
+function ajEval(pos){
+  let s = 0;
+  for(let i = 0; i < 64; i++){
+    const p = pos.b[i]; if(!p) continue;
+    const t = p.toLowerCase(), v = AJV[t] + AJPST[t][ajEsBlanca(p) ? i : (7 - ((i/8)|0))*8 + (i%8)];
+    s += ajEsBlanca(p) ? v : -v;
+  }
+  return s;
+}
+function ajBuscar(pos, prof, alfa, beta, ply){
+  const color = pos.t, ms = ajLegales(pos, color);
+  if(!ms.length){
+    const rey = pos.b.findIndex(p => p && p.toUpperCase() === 'K' && ajColor(p) === color);
+    if(rey >= 0 && ajAtacada(pos.b, rey, ajRival(color))) return -100000 + ply;
+    return 0;
+  }
+  if(prof === 0) return (color === 'w' ? 1 : -1) * ajEval(pos);
+  ms.sort((x, y) => (AJV[(pos.b[y.a]||'').toLowerCase()] || 0) - (AJV[(pos.b[x.a]||'').toLowerCase()] || 0));
+  let mejor = -Infinity;
+  for(const m of ms){
+    const v = -ajBuscar(ajAplicar(pos, m), prof - 1, -beta, -alfa, ply + 1);
+    if(v > mejor) mejor = v;
+    if(v > alfa) alfa = v;
+    if(alfa >= beta) break;
+  }
+  return mejor;
+}
+function ajMejor(pos, prof){
+  const ms = ajLegales(pos, pos.t);
+  if(!ms.length) return null;
+  let mejor = null, mejorV = -Infinity, alfa = -Infinity;
+  ms.sort((x, y) => (AJV[(pos.b[y.a]||'').toLowerCase()] || 0) - (AJV[(pos.b[x.a]||'').toLowerCase()] || 0));
+  for(const m of ms){
+    const v = -ajBuscar(ajAplicar(pos, m), prof - 1, -Infinity, -alfa, 1);
+    if(v > mejorV){ mejorV = v; mejor = m; }
+    if(v > alfa) alfa = v;
+  }
+  return mejor;
+}
+function ajPerft(pos, prof){
+  if(prof === 0) return 1;
+  let n = 0;
+  for(const m of ajLegales(pos, pos.t)) n += ajPerft(ajAplicar(pos, m), prof - 1);
+  return n;
+}
+const ajNombre = i => 'abcdefgh'[i % 8] + (8 - ((i / 8) | 0));
+const ajIndice = n => (8 - (+n[1])) * 8 + (n.charCodeAt(0) - 97);
+
+/* ---------- Lecciones ---------- */
+const AJ_LECCIONES = [
+  { titulo: '1 · El mate de la última fila', fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1', de: 'e1', a: 'e8',
+    texto: 'El rey negro parece a salvo tras sus peones, pero no tiene salida por la última fila. Juegan blancas: encuentra el mate en una jugada con la torre.',
+    ok: 'Eso es: la torre llega a la octava fila y el rey queda encerrado por sus propios peones. Es el mate más frecuente en partidas reales: vigila siempre la última fila.' },
+  { titulo: '2 · La horquilla del caballo', fen: '3q3k/5p2/8/4N3/8/8/8/6K1 w - - 0 1', de: 'e5', a: 'f7',
+    texto: 'El caballo es el maestro de la horquilla: ataca dos piezas a la vez. Juegan blancas: captura el peón dando jaque y amenazando a la dama al mismo tiempo.',
+    ok: 'Horquilla real: el caballo da jaque al rey y ataca a la dama. El rey se mueve y la dama cae. Busca siempre los saltos que tocan dos puertas.' },
+  { titulo: '3 · El mate del pastor', fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', de: 'h5', a: 'f7',
+    texto: 'El punto f7, defendido solo por el rey, es el talón de Aquiles de la apertura. Con la dama en h5 y el alfil en c4 apuntando al mismo punto: termina la partida.',
+    ok: 'Mate: la dama captura en f7 y el alfil la respalda; el rey no puede tomarla ni huir. Conocer este mate es el primer paso para no caer en él.' },
+  { titulo: '4 · Cómo se defiende el pastor', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3', de: 'g7', a: 'g6', alt: [['d8','f6'],['d8','e7']],
+    texto: 'Ahora defiendes: las blancas amenazan el mate del pastor. Juegan negras: la jugada tranquila es empujar el peón de g7 a g6, que bloquea a la dama y la obliga a retirarse. (También defienden la dama a f6 o a e7.)',
+    ok: 'Defensa correcta: el peón bloquea la diagonal de la dama y de paso la ataca. La amenaza desaparece y la partida sigue. No todo jaque anunciado es peligro: primero se mira, luego se mueve.' },
+];
+
+function ajFEN(pos){
+  let s = '';
+  for(let r = 0; r < 8; r++){ let vac = 0; for(let f = 0; f < 8; f++){ const p = pos.b[r*8+f]; if(!p) vac++; else { if(vac) s += vac; vac = 0; s += p; } } if(vac) s += vac; if(r < 7) s += '/'; }
+  s += ' ' + pos.t + ' ';
+  let c = ''; if(pos.c.K) c += 'K'; if(pos.c.Q) c += 'Q'; if(pos.c.k) c += 'k'; if(pos.c.q) c += 'q';
+  s += (c || '-') + ' ' + (pos.ep >= 0 ? ajNombre(pos.ep) : '-') + ' 0 1';
+  return s;
+}
+function ajTurnoCasa(){
+  const modo = (document.getElementById('aj-modo') || {}).value || 'local';
+  if(modo === 'groq'){ ajMueveGroq(); return; }
+  setTimeout(() => { const bm = ajMejor(aj.pos, 3); if(bm){ aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, bm); ajRefrescar(); } }, 350);
+}
+async function ajMueveGroq(){
+  ajEst.textContent = 'La casa está consultando a Groq…';
+  const ms = ajLegales(aj.pos, aj.pos.t);
+  if(!ms.length){ ajRefrescar(); return; }
+  const lista = [...new Set(ms.map(m => ajNombre(m.de) + '-' + ajNombre(m.a)))].join(', ');
+  const prompt = 'Eres un ajedrecista fuerte que juega una partida amistosa. Debes elegir exactamente una jugada de la lista de jugadas legales que te dan. Responde ÚNICAMENTE con la jugada en formato casilla-casilla (por ejemplo e7-e5), sin texto adicional.';
+  const texto = `Posición (FEN): ${ajFEN(aj.pos)}\nJuegan las ${aj.pos.t === 'w' ? 'blancas' : 'negras'}.\nJugadas legales: ${lista}\nElige una.`;
+  try{
+    const r = await conversar(prompt, [], texto);
+    const hallado = (r || '').match(/[a-h][1-8]-[a-h][1-8]/);
+    let m = null;
+    if(hallado){ const partes = hallado[0].split('-'); m = ms.find(x => ajNombre(x.de) === partes[0] && ajNombre(x.a) === partes[1] && (!x.promo || x.promo.toUpperCase() === 'Q')) || ms.find(x => ajNombre(x.de) === partes[0] && ajNombre(x.a) === partes[1]); }
+    if(!m) throw new Error('sin jugada válida');
+    aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, m); ajRefrescar();
+  }catch(err){
+    const bm = ajMejor(aj.pos, 3);
+    if(bm){ aj.pila.push(aj.pos); aj.pos = ajAplicar(aj.pos, bm); ajRefrescar(); ajEst.textContent += ' (Groq no dio una jugada válida; movió el motor local.)'; }
+    else ajRefrescar();
+  }
+}
+
+/* ---------- Interfaz ---------- */
+const ajTab = document.getElementById('aj-tablero');
+const ajEst = document.getElementById('aj-estado');
+const ajLecTxt = document.getElementById('aj-leccion-texto');
+let aj = { pos: ajParseFEN(AJ_START), jugador: 'w', sel: null, legales: [], pila: [], leccion: -1, fin: false };
+function ajPintar(){
+  ajTab.innerHTML = '';
+  const destinos = new Set(aj.legales.filter(m => m.de === aj.sel).map(m => m.a));
+  for(let i = 0; i < 64; i++){
+    const cas = document.createElement('button');
+    const f = i % 8, r = (i / 8) | 0;
+    cas.className = 'aj-cas ' + (((f + r) % 2 === 0) ? 'aj-clara' : 'aj-oscura') + (aj.sel === i ? ' aj-sel' : '') + (destinos.has(i) ? ' aj-dest' : '');
+    const p = aj.pos.b[i];
+    if(p){ const s = document.createElement('span'); s.className = ajEsBlanca(p) ? 'aj-blanca' : 'aj-negra'; s.textContent = AJG[p]; cas.appendChild(s); }
+    cas.addEventListener('click', () => ajClick(i));
+    ajTab.appendChild(cas);
+  }
+}
+function ajEstado(){
+  const color = aj.pos.t, ms = ajLegales(aj.pos, color);
+  const rey = aj.pos.b.findIndex(p => p && p.toUpperCase() === 'K' && ajColor(p) === color);
+  const enJaque = rey >= 0 && ajAtacada(aj.pos.b, rey, ajRival(color));
+  if(!ms.length){ aj.fin = true; return enJaque ? (color === aj.jugador ? 'Jaque mate. La partida es de la casa.' : 'Jaque mate. Tu partida.') : 'Tablas: rey ahogado.'; }
+  aj.fin = false;
+  if(aj.leccion >= 0) return 'Lección en curso: mueve la pieza indicada.';
+  if(color !== aj.jugador) return 'La casa está pensando…';
+  return (enJaque ? 'Jaque. ' : '') + 'Tu turno: ' + (aj.jugador === 'w' ? 'blancas.' : 'negras.');
+}
+function ajRefrescar(){ aj.legales = aj.pos.t === aj.jugador || aj.leccion >= 0 ? ajLegales(aj.pos, aj.pos.t) : []; ajPintar(); ajEst.textContent = ajEstado(); }
+function ajMover(m){
+  aj.pila.push(aj.pos);
+  if(m.promo && ajColor(m.promo) !== aj.pos.t) m = Object.assign({}, m, { promo: aj.pos.t === 'w' ? 'Q' : 'q' });
+  if(!m.promo && aj.pos.b[m.de] && aj.pos.b[m.de].toUpperCase() === 'P' && ((m.a / 8) | 0) === (aj.pos.t === 'w' ? 0 : 7)) m = Object.assign({}, m, { promo: aj.pos.t === 'w' ? 'Q' : 'q' });
+  aj.pos = ajAplicar(aj.pos, m); aj.sel = null;
+  ajRefrescar();
+  if(aj.leccion < 0 && !aj.fin && aj.pos.t !== aj.jugador) ajTurnoCasa();
+}
+function ajClick(i){
+  if(aj.fin) return;
+  if(aj.leccion < 0 && aj.pos.t !== aj.jugador) return;
+  if(aj.sel !== null){
+    const m = aj.legales.find(x => x.de === aj.sel && x.a === i && (!x.promo || x.promo.toUpperCase() === 'Q'));
+    if(m){
+      if(aj.leccion >= 0){
+        const L = AJ_LECCIONES[aj.leccion];
+        const buena = (ajNombre(m.de) === L.de && ajNombre(m.a) === L.a) || (L.alt || []).some(([d, a]) => ajNombre(m.de) === d && ajNombre(m.a) === a);
+        if(!buena){ ajLecTxt.textContent = 'Esa jugada es legal, pero no es la de la lección. Busca la jugada que el texto describe.'; aj.sel = null; ajPintar(); return; }
+        ajMover(m); ajLecTxt.textContent = L.ok; aj.leccion = -1; ajEst.textContent = 'Lección lograda.';
+        return;
+      }
+      ajMover(m); return;
+    }
+  }
+  const p = aj.pos.b[i];
+  aj.sel = (p && ajColor(p) === aj.pos.t) ? i : null;
+  ajPintar();
+}
+function ajNueva(jugador){
+  aj = { pos: ajParseFEN(AJ_START), jugador, sel: null, legales: [], pila: [], leccion: -1, fin: false };
+  ajLecTxt.textContent = 'Partida libre contra la casa.';
+  ajRefrescar();
+  if(jugador === 'b') ajTurnoCasa();
+}
+document.getElementById('aj-nueva').addEventListener('click', () => ajNueva('w'));
+document.getElementById('aj-negras').addEventListener('click', () => ajNueva('b'));
+document.getElementById('aj-deshacer').addEventListener('click', () => {
+  if(aj.leccion >= 0){ ajCargarLeccion(aj.leccion); return; }
+  let pasos = aj.pos.t === aj.jugador ? 2 : 1;
+  while(pasos-- > 0 && aj.pila.length) aj.pos = aj.pila.pop();
+  aj.sel = null; ajRefrescar();
+});
+function ajCargarLeccion(idx){
+  const L = AJ_LECCIONES[idx];
+  aj = { pos: ajParseFEN(L.fen), jugador: ajParseFEN(L.fen).t, sel: null, legales: [], pila: [], leccion: idx, fin: false };
+  ajLecTxt.textContent = L.texto;
+  ajRefrescar();
+}
+const ajLecCaja = document.getElementById('aj-lecciones');
+AJ_LECCIONES.forEach((L, i) => {
+  const b = document.createElement('button');
+  b.className = 'btn sec'; b.style.margin = '0 6px 6px 0'; b.textContent = L.titulo;
+  b.addEventListener('click', () => ajCargarLeccion(i));
+  ajLecCaja.appendChild(b);
+});
+ajRefrescar();
+
+/* ---------- Autoprueba (solo con ?test=1) ---------- */
+if(new URLSearchParams(location.search).get('test') === '1'){
+  const out = [];
+  try{
+    out.push('perft1=' + ajPerft(ajParseFEN(AJ_START), 1) + ' (esperado 20)');
+    out.push('perft2=' + ajPerft(ajParseFEN(AJ_START), 2) + ' (esperado 400)');
+    out.push('perft3=' + ajPerft(ajParseFEN(AJ_START), 3) + ' (esperado 8902)');
+    AJ_LECCIONES.forEach((L, i) => {
+      const pos = ajParseFEN(L.fen);
+      const ok = ajLegales(pos, pos.t).some(m => ajNombre(m.de) === L.de && ajNombre(m.a) === L.a);
+      out.push('leccion' + (i + 1) + ' solucion legal: ' + ok);
+    });
+    const bm = ajMejor(ajParseFEN(AJ_START), 2);
+    out.push('IA mueve desde el inicio: ' + (bm ? ajNombre(bm.de) + '-' + ajNombre(bm.a) : 'null'));
+    const mate = ajMejor(ajParseFEN(AJ_LECCIONES[0].fen), 2);
+    out.push('IA encuentra el mate de la lección 1: ' + (mate ? ajNombre(mate.de) + '-' + ajNombre(mate.a) : 'null') + ' (esperado e1-e8)');
+  }catch(err){ out.push('ERROR: ' + err.message); }
+  const caja = document.getElementById('aj-test');
+  caja.style.display = 'block'; caja.textContent = out.join('\n');
+}
+</script>
+
 </body>
 </html>
